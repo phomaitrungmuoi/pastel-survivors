@@ -52,8 +52,11 @@ window.Game = window.Game || {};
     return c.wave >= 30 && hasAll(c.elements, ['dark', 'light', 'angel', 'demon']);
   });
   add('combo_time', 'Thời không', 'Dùng hệ Thời gian và Không gian, sống tới wave 30', function (c) { return c.wave >= 30 && hasAll(c.elements, ['time', 'space']); });
+  var STARTER = ['fire', 'water', 'leaf'];                    // hệ có sẵn từ đầu (Storage BASE_UNLOCKED): không thưởng
   (Game.Relics ? Game.Relics.ELEMENTS : []).forEach(function (e) {
-    add('own_' + e, 'Làm chủ ' + e, 'Mở khoá nguyên tố ' + e, function (c) { return has(c.ownedElements, e); });
+    if (STARTER.indexOf(e) >= 0) return;
+    var nm = (Game.CONFIG.elements[e] && Game.CONFIG.elements[e].name) || e;
+    add('own_' + e, 'Làm chủ ' + nm, 'Mở khoá nguyên tố ' + nm, function (c) { return has(c.ownedElements, e); });
   });
 
   /** Trả danh sách id mới đạt (chưa có trong earned). */
