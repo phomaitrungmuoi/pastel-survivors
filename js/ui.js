@@ -177,9 +177,11 @@ window.Game = window.Game || {};
   function addRing(root, key) {
     var ring = document.createElement('span'); ring.className = 'skill-ring';
     var up = document.createElement('button'); up.type = 'button'; up.className = 'skill-up hidden'; up.textContent = '^'; up.setAttribute('aria-label', 'Nâng cấp kỹ năng ' + key);
-    up.addEventListener('click', function (e) { e.stopPropagation(); skillUp(key); });
-    up.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
-    root.appendChild(ring); root.appendChild(up);
+    // v24b: nâng cấp ngay khi nhấn (pointerdown). Trên điện thoại nút ^ nằm trong <button> nút kỹ năng nên 'click' có thể không tới ^.
+    up.addEventListener('pointerdown', function (e) { e.stopPropagation(); e.preventDefault(); skillUp(key); });
+    up.addEventListener('click', function (e) { e.stopPropagation(); if (e.detail === 0) skillUp(key); });   // chỉ bàn phím (Enter/Space)
+    var lvb = document.createElement('span'); lvb.className = 'skill-lv hidden';
+    root.appendChild(ring); root.appendChild(up); root.appendChild(lvb);
     root.dataset.lv = '0';
   }
   function skillUp(key) {
@@ -189,7 +191,12 @@ window.Game = window.Game || {};
   }
   function updateRing(s, lv, canUp) {         // chỉ ghi DOM khi đổi
     if (!s || !s.root) return;
-    if (lv !== s.lv) { s.lv = lv; s.root.dataset.lv = String(lv); }
+    if (lv !== s.lv) {
+      var grew = s.lv !== undefined && lv > s.lv;
+      s.lv = lv; s.root.dataset.lv = String(lv);
+      var lb = s.root.querySelector('.skill-lv');
+      if (lb) { lb.textContent = 'Lv' + lv; lb.classList.toggle('hidden', lv <= 0); if (grew) { lb.classList.remove('pop'); void lb.offsetWidth; lb.classList.add('pop'); } }
+    }
     var up = s.root.querySelector('.skill-up');
     if (up && canUp !== s.canUp) { s.canUp = canUp; up.classList.toggle('hidden', !canUp); }
   }

@@ -155,3 +155,11 @@ body.touch .hud-bars { width: calc(160px * var(--s)); gap: calc(3px * var(--s));
 
 /* v24b: sân khấu bám góc trên-trái của vùng nhìn thấy (điện thoại: tránh dải trống phía trên khi thanh địa chỉ co/giãn) */
 html body #stage { position: fixed; top: 0; left: 0; }
+
+/* v24b: nhãn cấp kỹ năng (Lv1..Lv4) góc dưới-trái ô kỹ năng / nút cảm ứng; nhấp nháy khi vừa nâng */
+.skill-lv { position: absolute; z-index: 6; left: -6px; bottom: -6px; padding: 0 .4em; font-size: 10px; font-weight: 900; line-height: 1.5; color: var(--ink);
+  background: var(--badge, #F6C76B); border: 1.5px solid var(--ink); border-radius: 999px; pointer-events: none; }
+.skill-lv.hidden { display: none; }
+.skill-lv.pop { animation: lv-pop .45s cubic-bezier(.2, 1.6, .4, 1); }
+@keyframes lv-pop { from { transform: scale(1.8); } to { transform: scale(1); } }
+#touch .tbtn .skill-up { width: 30px; height: 30px; font-size: 18px; }
