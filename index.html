@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#F7F0FA">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Pastel Survivors</title>
+  <!-- Layout tối thiểu (kiến trúc sư). Giao diện chi tiết: css/style.css (Model C). -->
+  <style>
+    html, body { margin: 0; height: 100%; background: #F7F0FA; overflow: hidden; }
+    body { display: flex; align-items: center; justify-content: center;
+           font-family: system-ui, "Segoe UI", Roboto, sans-serif; color: #6B5B7B; }
+    #stage { position: relative; line-height: 0; }
+    #game { display: block; cursor: crosshair; touch-action: none; }
+    #stage { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+    #hud, .overlay, #banner, #error { position: absolute; line-height: normal; }
+    #hud { inset: 0; pointer-events: none; }
+    .overlay, #error { inset: 0; display: flex; flex-direction: column;
+                       align-items: center; justify-content: center; }
+    .hidden { display: none !important; }
+    #rotate { display: none; z-index: 50; }
+    @media (orientation: portrait) { body.touch #rotate { display: flex; } }
+    body:not(.touch) #btn-fullscreen { display: none; }
+  </style>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/meta.css">
+</head>
+<body>
+  <div id="stage">
+    <canvas id="game"></canvas>
+
+    <div id="hud" class="hidden">
+      <div class="hud-top">
+        <div class="hud-kills"><span class="hud-label">Kill</span> <b id="hud-kills">0</b> · <span class="hud-label">Xu</span> <b id="hud-coins">0</b></div>
+        <div id="hud-time">00:00</div>
+        <div class="hud-wave"><span class="hud-label">Wave</span> <b id="hud-wave">1</b> <span id="hud-auto" class="hud-auto">AUTO</span> <button id="hud-speed" class="hud-speed" aria-label="Tốc độ x2">x1</button></div>
+        <div id="hud-wave-left" class="hud-wave-left"></div>
+      </div>
+      <div id="hud-bossbar" class="hud-bossbar hidden"></div>
+      <div class="hud-bottom">
+        <div id="hud-skills" class="hud-skills"></div>
+        <div class="hud-bars">
+          <div class="bar bar-hp"><div id="hud-hp-fill" class="bar-fill"></div><span id="hud-hp-text">100 / 100</span></div>
+          <div class="bar bar-xp"><div id="hud-xp-fill" class="bar-fill"></div><span id="hud-level">Lv 1</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- v17: điều khiển cảm ứng (SPEC §23.3); chỉ hiện khi body.touch và đang chơi -->
+    <div id="touch" class="hidden">
+      <div id="stick"><div id="stick-knob"></div></div>
+      <button id="tbtn-pause" class="tbtn tbtn-small" aria-label="Tạm dừng">❚❚</button>
+      <button id="tbtn-auto" class="tbtn tbtn-small" aria-label="Tự bắn">AUTO</button>
+      <button id="tbtn-mode" class="tbtn tbtn-small hidden" aria-label="Đổi kiểu bắn">⇄</button>
+      <button id="tbtn-R" class="tbtn tbtn-skill" data-key="R" aria-label="Kỹ năng R">R</button>
+      <button id="tbtn-E" class="tbtn tbtn-skill" data-key="E" aria-label="Kỹ năng E">E</button>
+      <button id="tbtn-Q" class="tbtn tbtn-skill" data-key="Q" aria-label="Kỹ năng Q">Q</button>
+      <button id="tbtn-dash" class="tbtn tbtn-small" aria-label="Lướt">Lướt</button>
+      <button id="tbtn-fire" class="tbtn tbtn-fire" aria-label="Tấn công">Bắn</button>
+      <button id="tbtn-F" class="tbtn tbtn-skill" data-key="F" aria-label="Kỹ năng 3">3</button>
+      <button id="tbtn-relic1" class="tbtn tbtn-small tbtn-relic" data-slot="0" aria-label="Relic 1">R1</button>
+      <button id="tbtn-relic2" class="tbtn tbtn-small tbtn-relic" data-slot="1" aria-label="Relic 2">R2</button>
+      <button id="tbtn-speed" class="tbtn tbtn-small" aria-label="Tốc độ game">x1</button>
+      <div id="touch-cancel" class="hidden">✕</div>
+    </div>
+
+    <div id="rotate" class="overlay">Xoay ngang điện thoại để chơi</div>
+
+    <!-- v21 menu (SPEC §26.12, ref/v21-menu.png): DOM của Index, CSS + UI.showMenu của Designer -->
+    <div id="menu" class="overlay hidden">
+      <div class="menu-deco" aria-hidden="true"></div>
+      <div class="menu-wallet">
+        <div class="wallet-chip wallet-coins"><span class="wallet-icon">●</span><b id="menu-coins">0</b><button id="btn-coins-plus" class="wallet-plus" aria-label="Mở Shop">+</button></div>
+        <div class="wallet-chip wallet-stones"><span class="wallet-icon">◆</span><b id="menu-stones">0</b></div>
+      </div>
+      <div class="menu-left">
+        <div class="menu-card">
+          <canvas id="menu-skin" width="200" height="200"></canvas>
+          <button id="menu-name" class="menu-name" aria-label="Đổi tên">Người chơi</button>
+        </div>
+      </div>
+      <div class="menu-right">
+        <h1>Pastel Survivors</h1>
+        <div class="menu-best"><span>Kỷ lục</span> <b id="menu-best">0</b></div>
+        <div class="menu-buttons">
+          <button id="btn-start" class="btn btn-primary menu-btn">Chơi</button>
+          <button id="btn-continue" class="btn menu-btn hidden">Tiếp tục</button>
+          <div class="menu-row">
+            <button id="btn-loadout" class="btn menu-btn">Trang bị</button>
+            <button id="btn-tree" class="btn menu-btn">Skill tree</button>
+          </div>
+          <div class="menu-row">
+            <button id="btn-shop" class="btn menu-btn">Shop</button>
+            <button id="btn-rank" class="btn menu-btn">Rank</button>
+          </div>
+          <div class="menu-row">
+            <button id="btn-training" class="btn menu-btn">Phòng tập</button>
+            <button id="btn-ach" class="btn menu-btn">Thành tựu</button>
+          </div>
+        </div>
+      </div>
+      <div class="menu-corner">
+        <button id="btn-sound" class="menu-round" aria-label="Âm thanh">♪</button>
+        <button id="btn-settings" class="menu-round" aria-label="Cài đặt">⚙</button>
+        <button id="btn-profile" class="menu-round" aria-label="Hồ sơ">☺</button>
+      </div>
+      <div class="menu-version">v21 · Pastel Survivors</div>
+      <button id="btn-fullscreen" class="btn hidden">Toàn màn hình</button>
+    </div>
+
+    <div id="loadout" class="overlay hidden">
+      <div class="loadout-panel">
+        <div id="loadout-slots" class="loadout-slots">
+          <div class="loadout-group loadout-group-weapon">
+            <span class="loadout-label">Trang bị</span>
+            <div class="loadout-slot" data-slot="weapon"></div>
+          </div>
+          <div class="loadout-group"><span class="loadout-label">Q</span><div class="loadout-slot" data-slot="Q"></div></div>
+          <div class="loadout-group"><span class="loadout-label">E</span><div class="loadout-slot" data-slot="E"></div></div>
+          <div class="loadout-group"><span class="loadout-label">R</span><div class="loadout-slot" data-slot="R"></div></div>
+        </div>
+        <div class="loadout-library">
+          <div class="loadout-elements-col">
+            <span class="loadout-label">Nguyên tố</span>
+            <div id="loadout-elements" class="loadout-elements"></div>
+          </div>
+          <div id="loadout-skills" class="loadout-skills"></div>
+        </div>
+        <button id="btn-loadout-done" class="btn btn-primary">Xong</button>
+      </div>
+    </div>
+
+    <div id="shop" class="overlay hidden">
+      <div class="shop-panel">
+        <h2>Shop</h2>
+        <p class="shop-wallet">Xu: <b id="shop-coins">0</b></p>
+        <div id="shop-tabs" class="shop-tabs">
+          <button class="btn shop-tab" data-tab="looks">Ngoại hình</button>
+          <button class="btn shop-tab" data-tab="gacha">Gacha</button>
+        </div>
+        <div id="shop-items" class="shop-items"></div>
+        <button id="btn-shop-done" class="btn btn-primary">Xong</button>
+      </div>
+    </div>
+
+    <div id="pause" class="overlay hidden">
+      <h2>Tạm dừng</h2>
+      <button id="btn-resume" class="btn btn-primary">Tiếp tục</button>
+      <button id="btn-pause-menu" class="btn">Về menu</button>
+    </div>
+
+    <div id="levelup" class="overlay hidden">
+      <h2>Lên cấp!</h2>
+      <div id="levelup-cards" class="cards"></div>
+      <p class="hint">Chọn 1 nâng cấp (phím 1 / 2 / 3)</p>
+    </div>
+
+    <div id="gameover" class="overlay hidden">
+      <h2>Game over</h2>
+      <div id="gameover-stats" class="stats"></div>
+      <button id="btn-restart" class="btn btn-primary">Chơi lại</button>
+      <button id="btn-over-menu" class="btn">Về menu</button>
+    </div>
+
+    <div id="banner" class="banner hidden"></div>
+    <div id="error" class="hidden"></div>
+  </div>
+
+  <!-- Thứ tự nạp theo SPEC.md §1. Script thường (không module) để chạy qua file:// -->
+  <script src="js/config.js"></script>
+  <script src="js/events.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/input.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/core-effects.js"></script>
+  <script src="js/core-progress.js"></script>
+  <script src="js/core-relics.js"></script>
+  <script src="js/enemies.js"></script>
+  <script src="js/bosses.js"></script>
+  <script src="js/el-fire.js"></script>
+  <script src="js/el-water.js"></script>
+  <script src="js/el-leaf.js"></script>
+  <script src="js/el-wind.js"></script>
+  <script src="js/el-lightning.js"></script>
+  <script src="js/el-earth.js"></script>
+  <script src="js/el-sound.js"></script>
+  <script src="js/el-ice.js"></script>
+  <script src="js/el-plasma.js"></script>
+  <script src="js/el-crystal.js"></script>
+  <script src="js/el-gravity.js"></script>
+  <script src="js/el-light.js"></script>
+  <script src="js/el-dark.js"></script>
+  <script src="js/el-phoenix.js"></script>
+  <script src="js/el-dragon.js"></script>
+  <script src="js/el-angel.js"></script>
+  <script src="js/el-time.js"></script>
+  <script src="js/el-acid.js"></script>
+  <script src="js/el-chaos.js"></script>
+  <script src="js/el-illusion.js"></script>
+  <script src="js/el-demon.js"></script>
+  <script src="js/el-sword.js"></script>
+  <script src="js/el-tech.js"></script>
+  <script src="js/el-slime.js"></script>
+  <script src="js/el-space.js"></script>
+  <script src="js/el-lava.js"></script>
+  <script src="js/el-aurora.js"></script>
+  <script src="js/el-nature.js"></script>
+  <script src="js/el-soul.js"></script>
+  <script src="js/el-cosmos.js"></script>
+  <script src="js/render.js"></script>
+  <script src="js/render-elements.js"></script>
+  <script src="js/render-elements2.js"></script>
+  <script src="js/render-elements3.js"></script>
+  <script src="js/render-elements4.js"></script>
+  <script src="js/render-elements5.js"></script>
+  <script src="js/render-elements6.js"></script>
+  <script src="js/render-elements7.js"></script>
+  <script src="js/render-accessories.js"></script>
+  <script src="js/icons.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/relics.js"></script>
+  <script src="js/shapes.js"></script>
+  <script src="js/achievements.js"></script>
+  <script src="js/meta.js"></script>
+  <script src="js/ui-meta.js"></script>
+  <script src="js/online-rank.js"></script>
+  <script src="js/i18n-en.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
