@@ -764,7 +764,9 @@ window.Game = window.Game || {};
       Game.Audio.play('toggle');
       Game.UI.showBanner(['Tắt auto', 'Auto: quái gần nhất', 'Auto: boss / miniboss'][s.autoMode]);
     }
-    var aim = Game.isTouch ? touchAim(s) : (s.autoMode > 0 && !raw.mouseDown && autoTarget(s, s.autoMode)) || Game.Render.screenToWorld(raw.mouseX, raw.mouseY, s);
+    var aim = Game.isTouch ? touchAim(s) : Game.Render.screenToWorld(raw.mouseX, raw.mouseY, s);
+    // v24b: máy tính bật auto → chỉ VŨ KHÍ tự nhắm (input.fireAim); chuột vẫn là tâm ngắm cho kỹ năng. Giữ chuột = bắn theo chuột.
+    s.input.fireAim = !Game.isTouch && s.autoMode > 0 && !raw.mouseDown ? autoTarget(s, s.autoMode) : null;
     if (Game.isTouch) {   // vùng hủy ✕ chỉ hiện khi đang kéo nhắm kỹ năng
       var cancel = document.getElementById('touch-cancel');
       if (cancel) cancel.classList.toggle('hidden', !Game.Input.isTouchAiming());

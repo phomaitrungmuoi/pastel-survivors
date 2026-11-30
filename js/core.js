@@ -428,7 +428,13 @@ window.Game = window.Game || {};
   // Bắn: phát thường (đạn qua spawnBullet / custom của module), hoặc vũ khí gồng (wd.chargeable, hoặc wd.chargeMode == weaponMode):
   // giữ firing = gồng, nhả (hoặc đủ maxHold) = bắn với số giây đã gồng. Gồng vũ khí KHÔNG làm chậm người chơi.
   // multishotAs/pierceAs ≠ mặc định: Core không nhân đạn — module/spawnBullet tự diễn giải st.multishot/st.pierce.
+  // v24b: input.fireAim {x,y} (auto trên máy tính) → vũ khí nhắm vào đó; kỹ năng vẫn dùng aimX/aimY (chuột). Đổi tạm trong lúc bắn để mọi module vũ khí thấy cùng một hướng.
   function updateShooting(dt) {
+    var inp = state.input, fa = inp.fireAim, mx = inp.aimX, my = inp.aimY;
+    if (fa) { inp.aimX = fa.x; inp.aimY = fa.y; }
+    try { updateShootingInner(dt); } finally { if (fa) { inp.aimX = mx; inp.aimY = my; } }
+  }
+  function updateShootingInner(dt) {
     var p = state.player, inp = state.input, st = p.stats;
     var wd = CFG.weapons[p.weaponId] || NO_WEAPON, leaf = !!wd.homingRange, custom = WEAPON_FIRE[p.weaponId];
     if (inp.toggleMode) {                                     // chuột phải (main đặt, Core tiêu thụ): đổi mode của vũ khí có `modes`
