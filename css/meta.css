@@ -85,22 +85,23 @@
    theo thứ tự phím: 1 (197°, trái-dưới) → 2 (155°) → 3 (113°) → 4 (72°, trên). Lướt 9u dưới-trái nút Bắn (237°).
    Relic 1/2 ở đáy, bên trái cụm kỹ năng. Cạnh phải giữa màn: Tốc độ (trên), AUTO (dưới). Trái-trên: Tạm dừng, đổi kiểu bắn, huỷ.
    HUD: thông tin ván ở giữa trên, máu + Lv ở phải trên (body.touch .hud-bottom). Joystick nổi theo ngón tay. */
-#touch #tbtn-fire { width: calc(16 * var(--u)); height: calc(16 * var(--u)); right: calc(4 * var(--u) + var(--sr)); bottom: calc(9 * var(--u) + var(--sb)); }
-#touch #tbtn-Q, #touch #tbtn-E, #touch #tbtn-F, #touch #tbtn-R { width: calc(11 * var(--u)); height: calc(11 * var(--u)); top: auto; left: auto; }
-#touch #tbtn-Q { right: calc(21.8 * var(--u) + var(--sr)); bottom: calc(6.8 * var(--u) + var(--sb)); }
-#touch #tbtn-E { right: calc(21 * var(--u) + var(--sr)); bottom: calc(18.3 * var(--u) + var(--sb)); }
-#touch #tbtn-F { right: calc(12.75 * var(--u) + var(--sr)); bottom: calc(26.2 * var(--u) + var(--sb)); }
-#touch #tbtn-R { right: calc(1.6 * var(--u) + var(--sr)); bottom: calc(26.7 * var(--u) + var(--sb)); }
-#touch #tbtn-dash { width: calc(9 * var(--u)); height: calc(9 * var(--u)); right: calc(14.85 * var(--u) + var(--sr)); bottom: calc(1.2 * var(--u) + var(--sb)); top: auto; left: auto; }
-#touch #tbtn-auto, #touch #tbtn-speed, #touch #tbtn-relic1, #touch #tbtn-relic2 { width: calc(10 * var(--u)); height: calc(10 * var(--u)); top: auto; left: auto; font-size: max(8px, calc(2.5 * var(--u))); }
-#touch #tbtn-speed { right: calc(2 * var(--u) + var(--sr)); bottom: calc(58 * var(--u) + var(--sb)); }
-#touch #tbtn-auto { right: calc(2 * var(--u) + var(--sr)); bottom: calc(45 * var(--u) + var(--sb)); }
-#touch #tbtn-relic2 { right: calc(34 * var(--u) + var(--sr)); bottom: calc(2 * var(--u) + var(--sb)); }
-#touch #tbtn-relic1 { right: calc(45 * var(--u) + var(--sr)); bottom: calc(2 * var(--u) + var(--sb)); }
-#touch #tbtn-pause, #touch #tbtn-mode, #touch #touch-cancel { width: calc(10 * var(--u)); height: calc(10 * var(--u)); top: calc(3 * var(--u)); bottom: auto; right: auto; font-size: max(8px, calc(2.5 * var(--u))); }
-#touch #tbtn-pause { left: calc(3 * var(--u) + var(--sl)); }
-#touch #tbtn-mode { left: calc(15 * var(--u) + var(--sl)); }
-#touch #touch-cancel { left: calc(27 * var(--u) + var(--sl)); }
+#touch { --ub: calc(var(--u) * 1.18); }   /* v24b: cả cụm nút to hơn 18%, giữ nguyên bố cục */
+#touch #tbtn-fire { width: calc(16 * var(--ub)); height: calc(16 * var(--ub)); right: calc(4 * var(--ub) + var(--sr)); bottom: calc(9 * var(--ub) + var(--sb)); }
+#touch #tbtn-Q, #touch #tbtn-E, #touch #tbtn-F, #touch #tbtn-R { width: calc(11 * var(--ub)); height: calc(11 * var(--ub)); top: auto; left: auto; }
+#touch #tbtn-Q { right: calc(21.8 * var(--ub) + var(--sr)); bottom: calc(6.8 * var(--ub) + var(--sb)); }
+#touch #tbtn-E { right: calc(21 * var(--ub) + var(--sr)); bottom: calc(18.3 * var(--ub) + var(--sb)); }
+#touch #tbtn-F { right: calc(12.75 * var(--ub) + var(--sr)); bottom: calc(26.2 * var(--ub) + var(--sb)); }
+#touch #tbtn-R { right: calc(1.6 * var(--ub) + var(--sr)); bottom: calc(26.7 * var(--ub) + var(--sb)); }
+#touch #tbtn-dash { width: calc(9 * var(--ub)); height: calc(9 * var(--ub)); right: calc(14.85 * var(--ub) + var(--sr)); bottom: calc(1.2 * var(--ub) + var(--sb)); top: auto; left: auto; }
+#touch #tbtn-auto, #touch #tbtn-speed, #touch #tbtn-relic1, #touch #tbtn-relic2 { width: calc(10 * var(--ub)); height: calc(10 * var(--ub)); top: auto; left: auto; font-size: max(8px, calc(2.5 * var(--ub))); }
+#touch #tbtn-speed { right: calc(2 * var(--ub) + var(--sr)); bottom: calc(58 * var(--ub) + var(--sb)); }
+#touch #tbtn-auto { right: calc(2 * var(--ub) + var(--sr)); bottom: calc(45 * var(--ub) + var(--sb)); }
+#touch #tbtn-relic2 { right: calc(34 * var(--ub) + var(--sr)); bottom: calc(2 * var(--ub) + var(--sb)); }
+#touch #tbtn-relic1 { right: calc(45 * var(--ub) + var(--sr)); bottom: calc(2 * var(--ub) + var(--sb)); }
+#touch #tbtn-pause, #touch #tbtn-mode, #touch #touch-cancel { width: calc(10 * var(--ub)); height: calc(10 * var(--ub)); top: calc(3 * var(--ub)); bottom: auto; right: auto; font-size: max(8px, calc(2.5 * var(--ub))); }
+#touch #tbtn-pause { left: calc(3 * var(--ub) + var(--sl)); }
+#touch #tbtn-mode { left: calc(15 * var(--ub) + var(--sl)); }
+#touch #touch-cancel { left: calc(27 * var(--ub) + var(--sl)); }
 body.touch .hud-bottom { top: 0; bottom: auto; left: auto; right: calc(2vmin + env(safe-area-inset-right, 0px)); transform: none; padding: calc(5px * var(--s)) calc(8px * var(--s));
   background: var(--panel); border: var(--ol) solid var(--ink); border-top: 0; border-radius: 0 0 calc(14px * var(--s)) calc(14px * var(--s)); }
 body.touch .hud-bars { width: calc(160px * var(--s)); gap: calc(3px * var(--s)); }
@@ -151,3 +152,6 @@ body.touch .hud-bars { width: calc(160px * var(--s)); gap: calc(3px * var(--s));
 /* v24: chọn ngôn ngữ trong Cài đặt */
 .set-lang { display: flex; gap: 6px; }
 .rank-tabs { display: flex; gap: 8px; justify-content: center; margin-bottom: 8px; }
+
+/* v24b: sân khấu bám góc trên-trái của vùng nhìn thấy (điện thoại: tránh dải trống phía trên khi thanh địa chỉ co/giãn) */
+html body #stage { position: fixed; top: 0; left: 0; }
