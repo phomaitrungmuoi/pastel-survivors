@@ -156,10 +156,20 @@ body.touch .hud-bars { width: calc(160px * var(--s)); gap: calc(3px * var(--s));
 /* v24b: sân khấu bám góc trên-trái của vùng nhìn thấy (điện thoại: tránh dải trống phía trên khi thanh địa chỉ co/giãn) */
 html body #stage { position: fixed; top: 0; left: 0; }
 
-/* v24b: nhãn cấp kỹ năng (Lv1..Lv4) góc dưới-trái ô kỹ năng / nút cảm ứng; nhấp nháy khi vừa nâng */
-.skill-lv { position: absolute; z-index: 6; left: -6px; bottom: -6px; padding: 0 .4em; font-size: 10px; font-weight: 900; line-height: 1.5; color: var(--ink);
-  background: var(--badge, #F6C76B); border: 1.5px solid var(--ink); border-radius: 999px; pointer-events: none; }
-.skill-lv.hidden { display: none; }
-.skill-lv.pop { animation: lv-pop .45s cubic-bezier(.2, 1.6, .4, 1); }
-@keyframes lv-pop { from { transform: scale(1.8); } to { transform: scale(1); } }
 #touch .tbtn .skill-up { width: 30px; height: 30px; font-size: 18px; }
+
+/* v24b: cấp kỹ năng = 4 cung 1/4 quanh ô (tắt: mờ, sáng: vàng viền mực), loé khi nâng */
+.skill-ring { --off: rgba(62,58,85,.16); --c0: var(--off); --c1: var(--off); --c2: var(--off); --c3: var(--off); --lit: #F6C76B;   /* mỗi cung khai báo riêng: trước đây --c1..3 = var(--c0) nên Lv1 sáng cả 4 */
+  padding: 4px; filter: drop-shadow(0 0 1px var(--ink)); }
+.tbtn .skill-ring { inset: -7px; padding: 5px; }
+[data-lv="1"] > .skill-ring, [data-lv="2"] > .skill-ring, [data-lv="3"] > .skill-ring, [data-lv="4"] > .skill-ring { --c0: var(--lit); }   /* cả ô HUD (.skill) lẫn nút cảm ứng (.tbtn) */
+[data-lv="2"] > .skill-ring, [data-lv="3"] > .skill-ring, [data-lv="4"] > .skill-ring { --c1: var(--lit); }
+[data-lv="3"] > .skill-ring, [data-lv="4"] > .skill-ring { --c2: var(--lit); }
+[data-lv="4"] > .skill-ring { --c3: var(--lit); }
+.skill-ring.pop { animation: ring-pop .5s ease-out; }
+@keyframes ring-pop { 0% { transform: scale(1.25); filter: drop-shadow(0 0 6px var(--lit)); } 100% { transform: scale(1); } }
+/* v24b: nút AUTO 3 chế độ */
+#touch #tbtn-auto { white-space: pre-line; line-height: 1.05; }
+#touch #tbtn-auto.boss { background: var(--coral, #F4A7A0); }
+/* v24b: ô huỷ nhắm ngay trên cụm kỹ năng (với tới bằng ngón cái) */
+#touch #touch-cancel { left: auto; top: auto; right: calc(30 * var(--ub) + var(--sr)); bottom: calc(46 * var(--ub) + var(--sb)); width: calc(11 * var(--ub)); height: calc(11 * var(--ub)); }

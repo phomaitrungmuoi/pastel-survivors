@@ -6,6 +6,8 @@ window.Game = window.Game || {};
 
   var MAX_FRAME = 0.25;          // giây; chặn "spiral of death" khi tab bị treo
   var AUTO_AIM_RANGE = 700;      // v17: tự nhắm zombie gần nhất khi chơi cảm ứng
+  var BOSS_AIM_RANGE = 1100;     // v24b: auto mode boss — tầm tìm boss/miniboss
+  var autoPref = 0;              // v24b: chế độ auto người chơi chọn lần trước (giữ qua các ván trong phiên)
   var TOUCH_AIM_MIN = 120, TOUCH_AIM_SPAN = 520;   // khoảng cách aim = MIN + dist01 × SPAN
 
   // v17: phát hiện cảm ứng TRƯỚC khi các module init (Render đọc Game.isTouch để giới hạn dpr).
@@ -756,7 +758,13 @@ window.Game = window.Game || {};
     var s = Game.state;
     var raw = Game.Input.state;
     var move = Game.Input.getMove();
-    var aim = Game.isTouch ? touchAim(s) : Game.Render.screenToWorld(raw.mouseX, raw.mouseY, s);
+    if (s.autoMode === undefined) { s.autoMode = autoPref; s.autoFire = autoPref > 0; }
+    if (Game.Input.consumeAutoFireToggle()) {               // v24b: Tắt → Gần nhất → Boss/miniboss → Tắt
+      s.autoMode = autoPref = ((s.autoMode | 0) + 1) % 3; s.autoFire = s.autoMode > 0;
+      Game.Audio.play('toggle');
+      Game.UI.showBanner(['Tắt auto', 'Auto: quái gần nhất', 'Auto: boss / miniboss'][s.autoMode]);
+    }
+    var aim = Game.isTouch ? touchAim(s) : (s.autoMode > 0 && !raw.mouseDown && autoTarget(s, s.autoMode)) || Game.Render.screenToWorld(raw.mouseX, raw.mouseY, s);
     if (Game.isTouch) {   // vùng hủy ✕ chỉ hiện khi đang kéo nhắm kỹ năng
       var cancel = document.getElementById('touch-cancel');
       if (cancel) cancel.classList.toggle('hidden', !Game.Input.isTouchAiming());
@@ -765,8 +773,7 @@ window.Game = window.Game || {};
     s.input.moveY = move.y;
     s.input.aimX = aim.x;
     s.input.aimY = aim.y;
-    if (Game.Input.consumeAutoFireToggle()) { s.autoFire = !s.autoFire; Game.Audio.play('toggle'); }
-    s.input.firing = !!raw.mouseDown || !!s.autoFire;   // v14: Shift trái bật/tắt tự bắn
+    s.input.firing = !!raw.mouseDown || s.autoMode > 0;
     s.input.toggleMode = Game.Input.consumeAltFire();   // v14: chuột phải đổi mode vũ khí (Core bỏ qua nếu vũ khí không có modes)
     s.input.dash = Game.Input.consumeDash();   // true đúng 1 step mỗi lần nhấn Space
     if (Game.Input.consumeSpeedToggle()) toggleSpeed();
@@ -783,19 +790,27 @@ window.Game = window.Game || {};
   }
 
   // v17: điểm nhắm khi chơi cảm ứng — vector kéo của nút đang nhắm, nếu không thì tự nhắm zombie gần nhất.
+  // v24b: kéo nhắm kỹ năng — kỹ năng có tầm (range) thì độ kéo 0..1 = 0..tầm thật của chiêu; không có tầm thì MIN + dist01 × SPAN.
   function touchAim(s) {
     var p = s.player, t = Game.Input.getTouchAim();
     if (t && !t.auto) {
-      var d = TOUCH_AIM_MIN + t.dist01 * TOUCH_AIM_SPAN;
+      var d = t.range > 0 ? t.range * Math.max(0.08, t.dist01) : TOUCH_AIM_MIN + t.dist01 * TOUCH_AIM_SPAN;
       return { x: p.x + t.dx * d, y: p.y + t.dy * d };
     }
-    var Z = s.zombies, best = null, bd = AUTO_AIM_RANGE * AUTO_AIM_RANGE;
+    return autoTarget(s, s.autoMode === 2 ? 2 : 1) || { x: p.x + Math.cos(p.aimAngle) * 200, y: p.y + Math.sin(p.aimAngle) * 200 };
+  }
+  // Mục tiêu tự nhắm: mode 1 = zombie gần nhất (≤ AUTO_AIM_RANGE); mode 2 = boss/miniboss gần nhất (≤ BOSS_AIM_RANGE), không có thì như mode 1.
+  function isBossZ(z) { return !!(z.bossId || z.type === 'boss' || /^(mb_|bs_)/.test(z.type || '')); }
+  function autoTarget(s, mode) {
+    var p = s.player, Z = s.zombies, best = null, boss = null, bd = AUTO_AIM_RANGE * AUTO_AIM_RANGE, bb = BOSS_AIM_RANGE * BOSS_AIM_RANGE;
     for (var i = 0; i < Z.length; i++) {
-      var dx = Z[i].x - p.x, dy = Z[i].y - p.y, d2 = dx * dx + dy * dy;
-      if (d2 < bd) { bd = d2; best = Z[i]; }
+      var z = Z[i]; if (z.dead || z._dead || z.hp <= 0) continue;
+      var dx = z.x - p.x, dy = z.y - p.y, d2 = dx * dx + dy * dy;
+      if (d2 < bd) { bd = d2; best = z; }
+      if (mode === 2 && d2 < bb && isBossZ(z)) { bb = d2; boss = z; }
     }
-    if (best) return { x: best.x, y: best.y };
-    return { x: p.x + Math.cos(p.aimAngle) * 200, y: p.y + Math.sin(p.aimAngle) * 200 };
+    var t = boss || best;
+    return t ? { x: t.x, y: t.y } : null;
   }
 
   // v17: toàn màn hình + khoá xoay ngang (điện thoại); lỗi/không hỗ trợ thì bỏ qua.

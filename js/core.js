@@ -767,6 +767,7 @@ window.Game = window.Game || {};
     kDm = dm; kF = lv ? f : 1; kDur = dur;
     try { CASTERS[slot.id](slot, def, key, charge); }
     finally { st.damage /= dm; if (lv) { if (dur) st.durationMul /= f; else st.areaMul /= f; } kDm = 1; kF = 1; }
+    if (def.castHeal) healPlayer(def.castHeal);   // v24b: một số chiêu hồi máu khi tung (CONFIG.skills[id].castHeal)
   }
 
   // Thống kê thành tựu (§27.6): id chiêu đã dùng, hệ đã dùng, số chiêu khác nhau trong 10s gần nhất.
@@ -1037,6 +1038,7 @@ window.Game = window.Game || {};
   function equipSkill(key, skillId) {
     var slot = state.player.skills[key], def = CFG.skills[skillId];
     if (!slot || key === 'R' || !def || !CASTERS[skillId] || (def.type !== 'Q' && def.type !== 'E')) return false;
+    if (slot.id !== skillId && state.player.skillLv) state.player.skillLv[key] = 0;   // v24b: đổi chiêu → ô về cấp 0
     slot.id = skillId; slot.name = def.name; slot.element = def.element; slot.type = def.type;
     slot.cooldown = 0; slot.cooldownMax = def.cooldown * state.player.stats.cooldownMul; slot.active = 0; slot.window = 0; slot.base = null; slot.override = null;
     return true;

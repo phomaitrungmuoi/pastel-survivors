@@ -1,6 +1,23 @@
 window.Game = window.Game || {};
 // i18n-en.js — từ điển Việt → Anh (sinh bằng tools, sửa tay được). Khoá = đúng chuỗi tiếng Việt trong code/HTML. Dùng bởi js/i18n.js.
 window.Game.I18N_EN = {
+  "Vòng nước khép lại, gây sát thương và hút zombie vào tâm; hồi 8 máu": "Closing water ring damages and pulls zombies to the center; heals 8 HP",
+  "Vòi rồng giáng xuống quanh con trỏ, để lại vũng nước; hồi 15 máu": "Waterspout crashes around the cursor, leaving a puddle; heals 15 HP",
+  "Triệu hồi cây đại thụ bắn lá tự nhắm; hồi 15 máu": "Summons a great tree that fires homing leaves; heals 15 HP",
+  "5 kiếm rơi quanh con trỏ, để lại vùng sáng gây chói lóa; hồi 8 máu": "5 swords fall around the cursor, leaving a dazzling light zone; heals 8 HP",
+  "Quả cầu sáng khổng lồ rơi, nổ rồi tung 24 hạt sáng; hồi 20 máu": "Giant light orb falls, explodes and scatters 24 sparks; heals 20 HP",
+  "32 lông vũ bay hai cung giao nhau tại con trỏ rồi rơi; hồi 8 máu": "32 feathers fly in two crossing arcs to the cursor, then fall; heals 8 HP",
+  "18 tia sáng giáng xuống zombie, sinh lông vũ tự tìm; hồi 25 máu": "18 light beams strike zombies, spawning homing feathers; heals 25 HP",
+  "Hoá slime khổng lồ 6s, nhảy kéo zombie theo, để lại vũng; hồi 20 máu": "Become a giant slime for 6s, leaping and dragging zombies, leaving puddles; heals 20 HP",
+  "Linh hồn lớn gán ma lên zombie; thu ma về gây sát thương; hồi 10 máu": "Big spirit marks zombies with ghosts; recall them to deal damage; heals 10 HP",
+  "Bão lá hình nón bay tới, gây sát thương và cuốn zombie theo; hồi 8 máu": "Cone of leaves sweeps forward, damaging and carrying zombies; heals 8 HP",
+  "7 rễ chồi lên khắp map, mỗi giây quật nơi có zombie, 5s; hồi 20 máu": "7 roots sprout across the map, lashing zombies every second for 5s; heals 20 HP",
+  "Tắt auto": "Auto off",
+  "Auto: quái gần nhất": "Auto: nearest enemy",
+  "Auto: boss / miniboss": "Auto: boss / miniboss",
+  "Auto\nGần": "Auto\nNear",
+  "Auto · Gần": "Auto · Near",
+  "Gần": "Near",
   "Thế giới": "World",
   "Trên máy này": "This device",
   "Đang tải…": "Loading…",

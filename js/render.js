@@ -1146,6 +1146,8 @@ window.Game = window.Game || {};
     if (!Game.isTouch || !I || typeof I.isTouchAiming !== 'function' || !I.isTouchAiming() || !state.input) return;
     var x = p.prevX + (p.x - p.prevX) * alpha, y = p.prevY + (p.y - p.prevY) * alpha, ax = state.input.aimX, ay = state.input.aimY;
     if (typeof ax !== 'number' || typeof ay !== 'number') return;
+    var ta = I.getTouchAim && I.getTouchAim();
+    if (ta && ta.range > 0) { ctx.globalAlpha = 0.35; dotRing(x, y, ta.range, 0.9, 2, 0); }   // v24b: vòng tầm tối đa của chiêu đang nhắm
     ctx.globalAlpha = 0.8; ctx.strokeStyle = P.ink; ctx.lineWidth = 2.2; ctx.lineCap = 'round';
     ctx.setLineDash(areaDash); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(ax, ay); ctx.stroke(); ctx.setLineDash(NO_DASH);
     dotRing(ax, ay, 22, 0.9, 2.4, 0); ctx.globalAlpha = 0.9; ctx.fillStyle = P.ink; ctx.beginPath(); ctx.arc(ax, ay, 3, 0, TAU); ctx.fill();

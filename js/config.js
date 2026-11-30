@@ -154,12 +154,12 @@ window.Game = window.Game || {};
                     radius: 384, damage: 150, burnDps: 20, burnTime: 7,
                     lingerTime: 5, lingerDps: 18, lingerBurnTime: 1,   // v13: biển lửa phủ toàn bán kính sau sóng nổ
                     castTime: 0.5, expandTime: 0.8 },   // vận chiêu 0.5s rồi sóng nổ lan từ tâm ra trong 0.8s
-      waterVortex: { element: 'water', type: 'Q', name: 'Xoáy nước', tags: ['Kéo', 'AOE'], desc: 'Vòng nước khép lại, gây sát thương và hút zombie vào tâm',
+      waterVortex: { element: 'water', type: 'Q', name: 'Xoáy nước', tags: ['Kéo', 'AOE', 'Hồi phục'], castHeal: 8, desc: 'Vòng nước khép lại, gây sát thương và hút zombie vào tâm; hồi 8 máu',
                      cooldown: 10, range: 520, radius: 130, closeTime: 0.5, damage: 35, pullTime: 4.2, pullSpeed: 240 },
       waterWall:   { element: 'water', type: 'E', name: 'Tường nước', tags: ['Đẩy', 'Khống chế'], desc: 'Dựng tường nước cong rồi đẩy về phía trước',
                      cooldown: 12, formTime: 0.5, offset: 50, halfWidth: 105, thickness: 18, curve: 24,
                      speed: 490, range: 600, damage: 30, knockback: 520 },
-      waterSpout:  { element: 'water', type: 'R', name: 'Vòi rồng', tags: ['AOE', 'Làm chậm'], desc: 'Vòi rồng giáng xuống quanh con trỏ, để lại vũng nước',
+      waterSpout:  { element: 'water', type: 'R', name: 'Vòi rồng', tags: ['AOE', 'Làm chậm', 'Hồi phục'], castHeal: 15, desc: 'Vòi rồng giáng xuống quanh con trỏ, để lại vũng nước; hồi 15 máu',
                      cooldown: 60, castTime: 0.5, range: 800, radius: 300, damage: 140,
                      puddleCount: 7, puddleRadius: 60, puddleTime: 7, puddleSlow: 0.5 },
       seedBurst:   { element: 'leaf', type: 'Q', name: 'Hạt mầm', tags: ['Liên hoàn', 'Hồi phục'], desc: 'Bắn lần lượt 3 hạt, nổ khi trúng và hồi chút máu',
@@ -168,7 +168,7 @@ window.Game = window.Game || {};
       toxicGas:    { element: 'leaf', type: 'E', name: 'Khí độc', tags: ['Độc', 'AOE'], desc: '2 quả khí ga nổ thành vùng độc lớn',
                      cooldown: 13, count: 2, spreadDeg: 14, speed: 380, radius: 11, range: 420,
                      cloudRadius: 130, cloudTime: 7, dps: 16 },
-      ancientTree: { element: 'leaf', type: 'R', name: 'Đại thụ', tags: ['Triệu hồi', 'Tầm xa'], desc: 'Triệu hồi cây đại thụ bắn lá tự nhắm',
+      ancientTree: { element: 'leaf', type: 'R', name: 'Đại thụ', tags: ['Triệu hồi', 'Tầm xa', 'Hồi phục'], castHeal: 15, desc: 'Triệu hồi cây đại thụ bắn lá tự nhắm; hồi 15 máu',
                      cooldown: 55, duration: 10, range: 350, fireInterval: 0.045,   // v22 (mục 33): lá rơi gấp đôi, cây to gấp 4
                                           // v8 buff: 9→10s, 0.12→0.09s
                      leafRange: 520, leafDamage: 3.8, leafSpeed: 520, turnRate: 8,   // v8 buff: 480→520, 14→20
@@ -237,12 +237,12 @@ window.Game = window.Game || {};
       crushingPressure:{ element: 'gravity', type: 'R', name: 'Áp lực đè nén', tags: ['AOE', 'Liên hoàn'], desc: '3 cú nhảy đè xuống, mỗi cú to hơn', cooldown: 60,
                     jumps: 3, interval: 1.2, maxDistance: 450, airTime: 0.5, radius: 170, growth: 1.3, damage: 70, knockback: 420, afterShield: 1 },
       // ---- v14: Ánh sáng ----
-      lightSwords: { element: 'light', type: 'Q', name: 'Kiếm thánh giáng', tags: ['AOE', 'Liên hoàn'], desc: '5 kiếm rơi quanh con trỏ, để lại vùng sáng gây chói lóa', cooldown: 14,
+      lightSwords: { element: 'light', type: 'Q', name: 'Kiếm thánh giáng', tags: ['AOE', 'Liên hoàn', 'Hồi phục'], castHeal: 8, desc: '5 kiếm rơi quanh con trỏ, để lại vùng sáng gây chói lóa; hồi 8 máu', cooldown: 14,
                      range: 700, count: 5, spread: 130, stagger: 0.45, fallTime: 0.25, damage: 40, radius: 50,
                      zoneRadius: 75, zoneTime: 6, zoneDps: 12, dazzle: 1.5 },
       prismBeam:   { element: 'light', type: 'E', name: 'Hội tụ', tags: ['Bùng nổ', 'Tầm xa'], desc: '4 tia sáng hội tụ nổ tại con trỏ, gây chói lóa', cooldown: 12,
                      range: 600, flightTime: 0.35, radius: 330, damage: 90, dazzle: 3 },
-      sunOrb:      { element: 'light', type: 'R', name: 'Thái dương', tags: ['Bùng nổ', 'AOE'], desc: 'Quả cầu sáng khổng lồ rơi, nổ rồi tung 24 hạt sáng', cooldown: 60,
+      sunOrb:      { element: 'light', type: 'R', name: 'Thái dương', tags: ['Bùng nổ', 'AOE', 'Hồi phục'], castHeal: 20, desc: 'Quả cầu sáng khổng lồ rơi, nổ rồi tung 24 hạt sáng; hồi 20 máu', cooldown: 60,
                      range: 700, fallTime: 1, radius: 330, damage: 220, sparks: 24, sparkMin: 1.2, sparkMax: 3, sparkRadius: 60, sparkDamage: 30, sparkDazzle: 1 },
       // ---- Bóng tối ----
       knifeCircle: { element: 'dark', type: 'Q', name: 'Vòng dao', tags: ['Liên hoàn', 'Đốt'], desc: '14 lưỡi dao lao vào tâm, để lại lửa đen', cooldown: 14,
@@ -268,7 +268,7 @@ window.Game = window.Game || {};
                      castTime: 5, range: 540, angleDeg: 60, dps: 88, afterInvuln: 1,
                      fireInterval: 0.45, fireSpeed: 700, fireRange: 520, fireRadius: 80, fireDamage: 38 },   // v21: cầu lửa nổ từ miệng rồng
       // ---- Thiên thần ----
-      featherWings: { element: 'angel', type: 'Q', name: 'Cánh vũ', tags: ['Tầm xa', 'Liên hoàn'], desc: '32 lông vũ bay hai cung giao nhau tại con trỏ rồi rơi', cooldown: 14,
+      featherWings: { element: 'angel', type: 'Q', name: 'Cánh vũ', tags: ['Tầm xa', 'Liên hoàn', 'Hồi phục'], castHeal: 8, desc: '32 lông vũ bay hai cung giao nhau tại con trỏ rồi rơi; hồi 8 máu', cooldown: 14,
                      range: 720, streams: 2, feathers: 22, speed: 700, side: 160, delay: 0.035, damage: 12, hitRadius: 14, recoil: 170, recoilTime: 0.25,
                      wingFan: 80, spreadR: 70, bulgeMin: 0.3, bulgeMax: 0.5, speedJitter: 0.15, easeIn: 0.1, delayMax: 0.12, overMin: 160, overMax: 240 },   // v19: lông tự nhiên
       holyCharge:  { element: 'angel', type: 'E', name: 'Thánh quang lướt', tags: ['Di chuyển', 'Xuyên'], desc: 'Lướt xuyên zombie theo con trỏ, nổ sau lưng, tự lướt tiếp', cooldown: 16,
@@ -327,7 +327,7 @@ window.Game = window.Game || {};
                       count: 5, travel: 260, slow: 0.4, slowTime: 1, blastRadius: 70, blastDamage: 30, puddleRadius: 90, puddleTime: 4 },   // v22 mục 1
       slimePool:    { element: 'slime', type: 'E', name: 'Bể nhầy', tags: ['Làm chậm', 'Kéo'], desc: 'Ném khối nhầy dính zombie, nổ 4 tia thành vũng nhầy 4s', cooldown: 15,
                       range: 650, flyTime: 0.5, radius: 101, duration: 4, slow: 0.6, holdTime: 1, dps: 12, rays: 4 },   // v22 mục 2
-      slimeKing:    { element: 'slime', type: 'R', name: 'Vua slime', tags: ['Kéo', 'Cận chiến'], desc: 'Hoá slime khổng lồ 6s, nhảy kéo zombie theo, để lại vũng', cooldown: 60,
+      slimeKing:    { element: 'slime', type: 'R', name: 'Vua slime', tags: ['Kéo', 'Cận chiến', 'Hồi phục'], castHeal: 20, desc: 'Hoá slime khổng lồ 6s, nhảy kéo zombie theo, để lại vũng; hồi 20 máu', cooldown: 60,
                       duration: 6, scale: 2, jumpEvery: 0.6, jumpRange: 180, slamRadius: 160, slamDamage: 168, knockback: 500,
                       puddles: 8, puddleRadius: 70, puddleTime: 4, puddleSlow: 0.4 },
       // ---- v21: Không gian (logic: Audio; không chung state với Hỗn loạn: state.spaceOrbs / state.spaceZones) ----
@@ -344,10 +344,10 @@ window.Game = window.Game || {};
                      range: 650, radius: 300, sweepTime: 1.2, hitDamage: 40, ticks: 12, burstDamage: 160, stop: 1.5 },
       timeStop:    { element: 'time', type: 'R', name: 'Thời gian ngừng', tags: ['Khống chế', 'Tích luỹ'], desc: 'Zombie đứng im 4s, sát thương tích luỹ rồi ×2.5', cooldown: 65,
                      duration: 4, mul: 2.5 },
-      salvation:   { element: 'angel', type: 'R', name: 'Cứu rỗi', tags: ['Liên hoàn', 'Tầm xa'], desc: '18 tia sáng giáng xuống zombie, sinh lông vũ tự tìm', cooldown: 70,
+      salvation:   { element: 'angel', type: 'R', name: 'Cứu rỗi', tags: ['Liên hoàn', 'Tầm xa', 'Hồi phục'], castHeal: 25, desc: '18 tia sáng giáng xuống zombie, sinh lông vũ tự tìm; hồi 25 máu', cooldown: 70,
                      rays: 18, interval: 0.8, fallTime: 0.35, radius: 110, damage: 36, feathersMin: 6, feathersMax: 8, featherDamage: 6 },
       // ---- v22: Linh hồn (Audio cài) ----
-      soulHaunt:   { element: 'soul', type: 'Q', name: 'Ma ám', tags: ['Tích luỹ', 'Triệu hồi'], desc: 'Linh hồn lớn gán ma lên zombie; thu ma về gây sát thương', cooldown: 15,
+      soulHaunt:   { element: 'soul', type: 'Q', name: 'Ma ám', tags: ['Tích luỹ', 'Triệu hồi', 'Hồi phục'], castHeal: 10, desc: 'Linh hồn lớn gán ma lên zombie; thu ma về gây sát thương; hồi 10 máu', cooldown: 15,
                      range: 538, speed: 520, radius: 46, damage: 35, ghostDamage: 30, ghostSpeed: 700, autoRecall: 5 },
       soulWail:    { element: 'soul', type: 'E', name: 'Tiếng than', tags: ['Đẩy', 'Tích luỹ'], desc: 'Hơi thở linh hồn, giật lùi; mạnh hơn lên zombie bị ám', cooldown: 15,
                      range: 420, angleDeg: 75, duration: 1.2, dps: 60, hauntedMul: 1.6, recoil: 260 },
@@ -372,9 +372,9 @@ window.Game = window.Game || {};
       // ---- v22: Thiên nhiên ----
       sporeShot:   { element: 'nature', type: 'Q', name: 'Bào tử nổ', tags: ['Liên hoàn', 'Bùng nổ'], desc: 'Đạn xanh nổ thành 3 cục, mỗi cục nổ thêm 3 cục nữa', cooldown: 14,
                      speed: 640, range: 650, radius: 10, damage: 35, burstR: 60, lobR: 70, lobDmg: 28, lobDmg2: 22, lobFlight: 0.45, lobSpread: 150 },
-      leafStorm:   { element: 'nature', type: 'E', name: 'Bão lá', tags: ['Kéo', 'AOE'], desc: 'Bão lá hình nón bay tới, gây sát thương và cuốn zombie theo', cooldown: 15,
+      leafStorm:   { element: 'nature', type: 'E', name: 'Bão lá', tags: ['Kéo', 'AOE', 'Hồi phục'], castHeal: 8, desc: 'Bão lá hình nón bay tới, gây sát thương và cuốn zombie theo; hồi 8 máu', cooldown: 15,
                      speed: 300, len: 320, angleDeg: 70, life: 2.2, dps: 60, pull: 1, tick: 0.25 },
-      rootSurge:   { element: 'nature', type: 'R', name: 'Rễ khổng lồ', tags: ['AOE', 'Khống chế'], desc: '7 rễ chồi lên khắp map, mỗi giây quật nơi có zombie, 5s', cooldown: 60,
+      rootSurge:   { element: 'nature', type: 'R', name: 'Rễ khổng lồ', tags: ['AOE', 'Khống chế', 'Hồi phục'], castHeal: 20, desc: '7 rễ chồi lên khắp map, mỗi giây quật nơi có zombie, 5s; hồi 20 máu', cooldown: 60,
                      count: 7, spread: 620, riseTime: 0.5, duration: 5, slamEvery: 1, slamRange: 480, slamRadius: 100, slamDmg: 80 },
       // ---- v22: Vũ trụ (Audio cài) ----
       cosmicLeap:  { element: 'cosmos', type: 'Q', name: 'Nhảy đối xứng', tags: ['Di chuyển', 'Bùng nổ'], desc: 'Nhảy tới điểm đối xứng qua con trỏ, 3 vụ nổ tại con trỏ', cooldown: 15,
@@ -435,15 +435,16 @@ window.Game = window.Game || {};
     training: { levelUps: 5, waveMin: 5, waveMax: 50 },                  // phòng tập: newGame(…, { training: { id, wave } })
     waves: {
       bossEvery: 5, difficulty: 0.85,            // difficulty: máu zombie (kể cả boss) × difficulty; chu kỳ spawn ÷ difficulty
-      growth: 1.04, lateGrowth: 1.055, lateFrom: 12, dmgGrowth: 1.01, speedGrowth: 0.01, speedMulMax: 1.3,   // v21: máu & sát thương ×1.04 mỗi wave; tốc chạy +1%/wave (trần ×1.3)
-      killBase: 18, killPerWave: 6,              // v21: wave thường cần hạ killBase + killPerWave·wave zombie để qua; wave boss qua khi hạ boss
+      growth: 1.035, lateGrowth: 1.05, lateFrom: 12, dmgGrowth: 1.01, speedGrowth: 0.007, speedMulMax: 1.25,   // v24b: dịu hơn (trước 1.04 / 1.055 / +1%)
+        // v21: máu & sát thương ×1.04 mỗi wave; tốc chạy +1%/wave (trần ×1.3)
+      killBase: 18, killPerWave: 5,              // v21: wave thường cần hạ killBase + killPerWave·wave zombie để qua; wave boss qua khi hạ boss
       minibossFirst: 3, minibossEvery: 5,        // miniboss: wave 3, 8, 13… (không thông báo)
-      spawnInterval: 1.0, spawnIntervalDecay: 0.92, spawnIntervalMin: 0.25,
-      groupBase: 1, groupPerWaves: 4,
+      spawnInterval: 1.0, spawnIntervalDecay: 0.94, spawnIntervalMin: 0.3,   // v24b: trước 0.92 / 0.25
+      groupBase: 1, groupPerWaves: 5,                  // v24b: trước 4
       fastFromWave: 2, fastWeightPerWave: 0.10, fastWeightMax: 0.40,
       tankFromWave: 3, tankWeightPerWave: 0.07, tankWeightMax: 0.30,
       bomberFrom: 2, bomberWeight: 0.14, spitterFrom: 4, spitterWeight: 0.10, spitterMax: 5, toxicFrom: 3, toxicWeight: 0.10, giantFrom: 6, giantWeight: 0.05,
-      maxAlive: 140, spawnRadius: 760, farDist: 1600            // v21: tối đa 140 zombie sống (không tính boss/miniboss); quái xa hơn farDist được đưa về vòng sinh
+      maxAlive: 110, spawnRadius: 760, farDist: 1600            // v21: tối đa 140 zombie sống (không tính boss/miniboss); quái xa hơn farDist được đưa về vòng sinh
     },
     xp: { base: 5, exp: 1.4, orbRadius: 5 },
     coins: { dropChance: { normal: 0.15, fast: 0.15, tank: 0.4, boss: 1 }, value: 1, bossValue: 20, radius: 6 },

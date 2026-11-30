@@ -75,9 +75,9 @@ window.Game = window.Game || {};
   const TOUCH_DEFAULTS = {
     stickRadius: 70,      // px CSS: bán kính tối đa của stick nổi
     stickDeadZone: 0.12,  // vùng chết của stick (tỉ lệ)
-    dragPx: 12,           // kéo quá ngưỡng này mới tính là nhắm thủ công
-    maxDragPx: 90,        // kéo đến đây thì đạt 100% tầm
-    minDist01: 0.15,      // tầm tối thiểu khi đã kéo
+    dragPx: 10,           // kéo quá ngưỡng này mới tính là nhắm thủ công
+    maxDragPx: 110,       // kéo đến đây thì đạt 100% tầm của chiêu
+    minDist01: 0,         // v24b: kéo ngắn = đặt gần người chơi (main.js giữ tối thiểu 8% tầm)
     pendingAimMs: 300     // giữ hướng nhắm sau khi thả kỹ năng (ms)
   };
   const ACTION_BUTTONS = new Set(['tbtn-dash', 'tbtn-mode', 'tbtn-auto', 'tbtn-pause', 'tbtn-speed', 'tbtn-relic1', 'tbtn-relic2']);
@@ -354,9 +354,10 @@ window.Game = window.Game || {};
     const r = btn.getBoundingClientRect();
     pointers.set(e.pointerId, {
       role: 'skill', key, chargeable, kind, range,
-      cx: r.left + r.width / 2, cy: r.top + r.height / 2,
+      cx: e.clientX, cy: e.clientY,          // v24b: gốc kéo = chỗ ngón tay chạm (không phải tâm nút) → không lệch khi chạm mép nút
       dx: 0, dy: 0, dragged: false, cancelled: false
     });
+    void r;
     skillAim = { key, dragged: false, dx: 0, dy: 0, dist01: 0, kind, range };
     skillHeld[key] = true;
     if (chargeable) skillQueued[key] = true; // gồng: keydown
@@ -367,7 +368,12 @@ window.Game = window.Game || {};
     const cfg = touchCfg();
     rec.dx = e.clientX - rec.cx;
     rec.dy = e.clientY - rec.cy;
-    rec.dragged = Math.hypot(rec.dx, rec.dy) > cfg.dragPx;
+    const len = Math.hypot(rec.dx, rec.dy);
+    if (len > cfg.maxDragPx) {                // v24b: kéo quá tầm thì gốc trượt theo (như joystick) → đổi hướng tức thì, không phải kéo ngược cả quãng
+      rec.cx = e.clientX - rec.dx / len * cfg.maxDragPx; rec.cy = e.clientY - rec.dy / len * cfg.maxDragPx;
+      rec.dx = e.clientX - rec.cx; rec.dy = e.clientY - rec.cy;
+    }
+    rec.dragged = rec.dragged || len > cfg.dragPx;   // đã kéo một lần thì giữ chế độ nhắm tay (kéo về giữa = đặt sát người)
     const aim = rec.dragged ? aimFrom(rec.dx, rec.dy, cfg.minDist01) : null;
     rec.cancelled = isOverCancel(e.clientX, e.clientY);
     skillAim = {

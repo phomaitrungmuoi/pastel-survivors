@@ -180,8 +180,7 @@ window.Game = window.Game || {};
     // v24b: nâng cấp ngay khi nhấn (pointerdown). Trên điện thoại nút ^ nằm trong <button> nút kỹ năng nên 'click' có thể không tới ^.
     up.addEventListener('pointerdown', function (e) { e.stopPropagation(); e.preventDefault(); skillUp(key); });
     up.addEventListener('click', function (e) { e.stopPropagation(); if (e.detail === 0) skillUp(key); });   // chỉ bàn phím (Enter/Space)
-    var lvb = document.createElement('span'); lvb.className = 'skill-lv hidden';
-    root.appendChild(ring); root.appendChild(up); root.appendChild(lvb);
+    root.appendChild(ring); root.appendChild(up);
     root.dataset.lv = '0';
   }
   function skillUp(key) {
@@ -191,11 +190,11 @@ window.Game = window.Game || {};
   }
   function updateRing(s, lv, canUp) {         // chỉ ghi DOM khi đổi
     if (!s || !s.root) return;
-    if (lv !== s.lv) {
+    if (lv !== s.lv) {                        // v24b: 4 cung 1/4 quanh ô sáng dần theo cấp; vừa nâng thì vòng loé
       var grew = s.lv !== undefined && lv > s.lv;
       s.lv = lv; s.root.dataset.lv = String(lv);
-      var lb = s.root.querySelector('.skill-lv');
-      if (lb) { lb.textContent = 'Lv' + lv; lb.classList.toggle('hidden', lv <= 0); if (grew) { lb.classList.remove('pop'); void lb.offsetWidth; lb.classList.add('pop'); } }
+      var rg = s.root.querySelector('.skill-ring');
+      if (rg && grew) { rg.classList.remove('pop'); void rg.offsetWidth; rg.classList.add('pop'); }
     }
     var up = s.root.querySelector('.skill-up');
     if (up && canUp !== s.canUp) { s.canUp = canUp; up.classList.toggle('hidden', !canUp); }
@@ -304,11 +303,8 @@ window.Game = window.Game || {};
       var mTxt = nModes ? 'Mode ' + ((p.weaponMode | 0) + 1) : '';
       if (mTxt !== last.tmode) { last.tmode = mTxt; m.textContent = mTxt; m.classList.toggle('hidden', !nModes); }
     }
-    var au = !!state.autoFire, at = tEl['tbtn-auto'];
-    if (at) {
-      if (au !== last.tauto) { last.tauto = au; at.classList.toggle('on', au); }
-      if (!at.textContent) at.textContent = 'Auto';
-    }
+    var am = state.autoMode | 0, at = tEl['tbtn-auto'];          // v24b: 0 tắt · 1 gần nhất · 2 boss
+    if (at && am !== last.tauto) { last.tauto = am; at.classList.toggle('on', am > 0); at.classList.toggle('boss', am === 2); at.textContent = ['Auto', 'Auto\nGần', 'Auto\nBoss'][am]; }
     var sw = tEl['tbtn-swap']; if (sw && !last.swapHid) { last.swapHid = true; sw.classList.add('hidden'); sw.style.display = 'none'; }   // v22: bỏ F đổi bộ
     var sp = tEl['tbtn-speed'], spd = state.speedMul || state.gameSpeed || state.speed || 1;
     if (sp) { var spt = 'x' + (spd >= 1.95 ? 2 : spd >= 1.45 ? 1.5 : 1); if (spt !== last.tspeed) { last.tspeed = spt; sp.textContent = spt; sp.classList.toggle('on', spd > 1); } }
@@ -1240,7 +1236,7 @@ window.Game = window.Game || {};
     setText(el['hud-time'], 'time', fmtTime(state.time));
     setText(el['hud-kills'], 'kills', fmtNum(state.kills));
     updateExtraHud(state);
-    if (el['hud-auto']) { var au = !!state.autoFire; if (au !== last.auto) { last.auto = au; el['hud-auto'].classList.toggle('on', au); } }
+    if (el['hud-auto']) { var am2 = state.autoMode | 0; if (am2 !== last.auto) { last.auto = am2; el['hud-auto'].classList.toggle('on', am2 > 0); el['hud-auto'].textContent = ['Auto', 'Auto · Gần', 'Auto · Boss'][am2]; } }
     if (el['hud-coins']) setText(el['hud-coins'], 'coins', fmtNum(state.runCoins));
     updateSkills(state);
     // ẩn con trỏ chuột khi đang chơi (Render vẽ tâm ngắm thay thế)
