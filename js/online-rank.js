@@ -2,7 +2,7 @@ window.Game = window.Game || {};
 
 // online-rank.js — bảng xếp hạng chung qua Firebase Realtime Database (REST, không thư viện). Index.
 //   DB_URL rỗng → tắt (chỉ còn bảng trên máy). Dữ liệu: /scores/<pushId> = {name, wave, kills, time, weapon, ts}
-//   ts do máy chủ ghi ({".sv":"timestamp"}). Luật bảo mật (Firebase → Realtime Database → Rules) ở README.md.
+//   ts do máy chủ ghi ({".sv":"timestamp"}). Luật bảo mật (Firebase → Realtime Database → Rules) ở SPEC.md §31. Hiện TẮT.
 //   submit(row) gửi ngầm, lỗi mạng bỏ qua. top(cb) → cb(null, list10) hoặc cb(err).
 (function (Game) {
   'use strict';

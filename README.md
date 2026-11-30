@@ -87,25 +87,3 @@ TESTS.md          Checklist test thủ công
 ```
 
 Các script được nạp bằng thẻ `<script>` thường (không `import`), nên chạy được qua `file://`.
-
-## Bảng xếp hạng chung (Firebase)
-
-`js/online-rank.js` gửi điểm lên Firebase Realtime Database qua REST. Để bật: đặt `DB_URL` trong file đó
-bằng URL database, và dán luật sau vào **Realtime Database → Rules**:
-
-```json
-{
-  "rules": {
-    "scores": {
-      ".read": true,
-      ".indexOn": ["wave"],
-      "$id": {
-        ".write": "!data.exists()",
-        ".validate": "newData.hasChildren(['name','wave','kills','time','ts']) && newData.child('name').isString() && newData.child('name').val().length <= 16 && newData.child('wave').isNumber() && newData.child('wave').val() >= 0 && newData.child('wave').val() <= 999 && newData.child('kills').isNumber() && newData.child('time').isNumber() && newData.child('ts').val() == now"
-      }
-    }
-  }
-}
-```
-
-Ai cũng đọc được bảng; chỉ thêm được dòng mới (không sửa/xoá dòng cũ). Điểm gửi từ trình duyệt nên vẫn có thể bị gian lận.
