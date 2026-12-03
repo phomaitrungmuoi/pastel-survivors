@@ -30,39 +30,50 @@ window.Game = window.Game || {};
 
   function num(v, fb) { return typeof v === 'number' && isFinite(v) ? v : fb; }
 
-  // ---------------------------------------------------------------- Gậy gọi hồn (vũ khí, giữ chuột)
+  // ---------------------------------------------------------------- Gậy gọi hồn (vũ khí, giữ chuột) — làm lại v25
+  // Ma bay vòng quanh con trỏ; có zombie gần con trỏ (SEEK_R) thì từng con ma lao vào cắn rồi quay lại vòng.
+  // Sát thương chốt lúc bắn (để hệ số cân bằng/relic nhân vào st.damage có hiệu lực); nhịp cắn rút ngắn theo tốc bắn.
+  // Đa nòng: +1 ma mỗi cấp.
+  var SEEK_R = 170, DASH_MUL = 1.6, ghostSeq = 0;
   function fireStaff(p, wd, st) {
-    var s = ctx.state, aim = ctx.aimPoint(num(wd.range, 600)), n = num(wd.ghosts, 3), i;
-    if (!s.soulGhosts.length) {
-      for (i = 0; i < n; i++) s.soulGhosts.push({ x: p.x, y: p.y, prevX: p.x, prevY: p.y, angle: i * 2 * Math.PI / n, hold: 0 });
+    var s = ctx.state, aim = ctx.aimPoint(num(wd.range, 600)), n = num(wd.ghosts, 3) + Math.max(0, (st.multishot || 1) - 1), i;
+    while (s.soulGhosts.length < n) {
+      i = s.soulGhosts.length;
+      s.soulGhosts.push({ id: ++ghostSeq, x: p.x, y: p.y, prevX: p.x, prevY: p.y, angle: i * 2 * Math.PI / n, hold: 0, prey: null });
     }
     for (i = 0; i < s.soulGhosts.length; i++) s.soulGhosts[i].hold = GHOST_HOLD;   // còn đang giữ chuột
     s.soulAim = { x: aim.x, y: aim.y };
+    s.soulStaffDmg = st.damage * num(wd.damageMul, 0.9);
+    s.soulStaffInt = num(wd.hitInterval, 0.4) * ctx.CFG.weapon.fireRate / Math.max(0.1, st.fireRate);
     return true;
   }
 
   function updateStaff(dt) {
-    var s = ctx.state, G = s.soulGhosts, wd = ctx.CFG.weapons.soulStaff || {}, i, k, g, z, a;
+    var s = ctx.state, G = s.soulGhosts, wd = ctx.CFG.weapons.soulStaff || {}, i, k, g, z, a, tx, ty;
     if (!G.length) return;
-    var aim = s.soulAim || { x: s.player.x, y: s.player.y };
-    var dmg = num(wd.damageMul, 0.9) * s.player.stats.damage;
+    var aim = s.soulAim || { x: s.player.x, y: s.player.y }, orbit = num(wd.orbitRadius, GHOST_ORBIT), speed = num(wd.followSpeed, 540);
+    var dmg = s.soulStaffDmg || 0, every = s.soulStaffInt || num(wd.hitInterval, 0.4), hitR = num(wd.hitRadius, 28);
     for (i = G.length - 1; i >= 0; i--) {
       g = G[i];
       g.hold -= dt;
       if (g.hold <= -0.6) { G.splice(i, 1); continue; }    // ngừng giữ lâu → ma tan
       g.angle += GHOST_TURN * dt;
-      var tx = aim.x + Math.cos(g.angle) * GHOST_ORBIT, ty = aim.y + Math.sin(g.angle) * GHOST_ORBIT;
-      var dx = tx - g.x, dy = ty - g.y, d = Math.hypot(dx, dy), step = Math.min(d, num(wd.followSpeed, 540) * dt);
+      if (g.prey && (g.prey._dead || Math.hypot(g.prey.x - aim.x, g.prey.y - aim.y) > SEEK_R * 1.3)) g.prey = null;
+      if (!g.prey && g.hold > 0) g.prey = ctx.nearestZombie(aim.x, aim.y, SEEK_R);
+      if (g.prey) { tx = g.prey.x; ty = g.prey.y; }
+      else { tx = aim.x + Math.cos(g.angle) * orbit; ty = aim.y + Math.sin(g.angle) * orbit; }
+      var dx = tx - g.x, dy = ty - g.y, d = Math.hypot(dx, dy), step = Math.min(d, speed * (g.prey ? DASH_MUL : 1) * dt);
       if (d > 0) { g.x += dx / d * step; g.y += dy / d * step; }
-      ctx.zombiesInCircle(g.x, g.y, num(wd.hitRadius, 18), buf);
+      ctx.zombiesInCircle(g.x, g.y, hitR, buf);
       for (k = 0; k < buf.length; k++) {
         z = buf[k];
         if (z._dead) continue;
         z._staffT = z._staffT || {};
-        a = z._staffT[i] || 0;
-        if (a > 0) { z._staffT[i] = a - dt; continue; }
-        z._staffT[i] = num(wd.hitInterval, 0.4);
+        a = z._staffT[g.id] || 0;
+        if (a > s.time) continue;
+        z._staffT[g.id] = s.time + every;
         ctx.skillDamage(z, dmg, g.x, g.y, 0);
+        if (z === g.prey) { g.prey = null; g.angle += Math.PI; }   // cắn xong: bật ra vòng ngoài rồi tìm con khác
       }
     }
   }
@@ -71,7 +82,7 @@ window.Game = window.Game || {};
   // warn: hình chữ nhật dài hiện ngay (cảnh báo) → sau HAUNT_FUSE giây gây sát thương phép + gắn ma nhỏ lên zombie trúng (hold)
   // → bấm lại Q hoặc hết auto: back (ma bay về người chơi, gỡ ma: zombie nhận ghostDamage + 20% sát thương đã nhận khi mang ma)
   // Hồi chiêu (slot.cooldown = slot.cooldownMax) bắt đầu từ lúc thu ma về (startRecall).
-  var HAUNT_FUSE = 0.5, DETACH_R = 40, SLOT_WINDOW = 999;
+  var HAUNT_FUSE = 0.5, DETACH_R = 60, SLOT_WINDOW = 999;
 
   function haunt(H, z) {
     if (z._ghost) return;
@@ -101,7 +112,7 @@ window.Game = window.Game || {};
     var s = ctx.state, p = s.player, H = s.soulHaunt;
     if (H) return;                                            // đang có ma: bấm lại xử lý ở reenterHaunt
     var aim = ctx.aimPoint(num(def.range, 538)), dx = aim.x - p.x, dy = aim.y - p.y, d = Math.hypot(dx, dy) || 1;
-    var len = ctx.area(num(def.length, 538)), wid = ctx.area(num(def.width, 60));
+    var len = ctx.area(num(def.length, 538)), wid = ctx.area(num(def.width, 180));
     s.soulHaunt = {
       key: key, phase: 'warn', t: 0, auto: num(def.autoRecall, 5),
       rx: p.x, ry: p.y, ang: Math.atan2(dy, dx), dx: dx / d, dy: dy / d, length: len, width: wid,

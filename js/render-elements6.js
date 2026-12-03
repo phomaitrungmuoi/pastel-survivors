@@ -218,16 +218,28 @@ window.Game = window.Game || {};
       ctx.fillStyle = tp.main; ctx.fillRect(0, -w / 2, o.length, w); ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, -w * 0.18, o.length, w * 0.36);
       ctx.restore();
     }
-    rs = state.pushRings; n = rs ? rs.length : 0;               // sóng đẩy: vòng đôi xanh lá bay ra + vạch hướng
+    rs = state.pushRings; n = rs ? rs.length : 0;               // sóng đẩy v25: lưỡi sóng hình liềm dày + 2 vệt dội phía sau + vạch tốc độ
     for (i = 0; i < n; i++) {
       o = rs[i]; if (!o) continue; x = lp(o, alpha, 'x'); y = lp(o, alpha, 'y');
-      if (!onScreen(x, y, o.r + 20)) continue;
-      f = clamp01(Math.min(o.t / 0.08, (o.life - o.t) / 0.25)); a = Math.atan2(o.vy, o.vx);
-      ctx.globalAlpha = 0.15 * f; ctx.fillStyle = tp.main; circle(x, y, o.r); ctx.fill(); ctx.globalAlpha = 1;
-      ring2(x, y, o.r, '#7EDC8E', 0.9 * f, 4); ring2(x, y, o.r * 0.7, tp.core, 0.6 * f, 2);
-      ctx.globalAlpha = f; ctx.strokeStyle = P.ink; ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.beginPath();
-      for (k = -1; k <= 1; k++) { aa = a + k * 0.5; ctx.moveTo(x + Math.cos(aa) * o.r * 0.75, y + Math.sin(aa) * o.r * 0.75); ctx.lineTo(x + Math.cos(aa) * o.r * 1.05, y + Math.sin(aa) * o.r * 1.05); }
+      if (!onScreen(x, y, o.r + 60)) continue;
+      f = clamp01(Math.min(o.t / 0.06, (o.life - o.t) / 0.3)); a = Math.atan2(o.vy, o.vx);
+      var R = o.r * (1 + 0.06 * Math.sin(t * 34 + i)), pop = o.t < 0.15 ? 1 + 0.35 * (1 - o.t / 0.15) : 1;   // vừa bắn ra: phồng mạnh
+      ctx.globalAlpha = 0.1 * f; ctx.fillStyle = tp.main; circle(x, y, o.r); ctx.fill();   // vùng trúng thật
+      ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.scale(pop, pop); ctx.lineCap = 'round';
+      for (k = 2; k >= 1; k--) {                                // vệt dội phía sau (mờ, mảnh dần)
+        ctx.globalAlpha = f * (0.55 - k * 0.15); ctx.beginPath(); ctx.arc(-k * R * 0.32, 0, R * (1 - k * 0.1), -1.05, 1.05);
+        ctx.strokeStyle = '#7EDC8E'; ctx.lineWidth = 9 - k * 3; ctx.stroke();
+      }
+      ctx.globalAlpha = 0.45 * f; ctx.fillStyle = '#BFF2C8';   // thân liềm
+      ctx.beginPath(); ctx.arc(0, 0, R, -1.15, 1.15); ctx.arc(-R * 0.3, 0, R * 0.78, 1.0, -1.0, true); ctx.closePath(); ctx.fill();
+      ctx.globalAlpha = f; ctx.beginPath(); ctx.arc(0, 0, R, -1.15, 1.15);
+      ctx.strokeStyle = P.ink; ctx.lineWidth = 14; ctx.stroke(); ctx.strokeStyle = '#7EDC8E'; ctx.lineWidth = 10; ctx.stroke();
+      ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, 0, R + 1, -0.8, 0.8); ctx.stroke();
+      ctx.globalAlpha = 0.8 * f; ctx.strokeStyle = P.ink; ctx.lineWidth = 2.5;   // vạch tốc độ
+      ctx.beginPath();
+      for (k = -2; k <= 2; k++) { aa = R * (0.75 + 0.35 * frac(t * 3.1 + k * 0.37)); ctx.moveTo(-R * 0.35, k * R * 0.28); ctx.lineTo(-R * 0.35 - aa, k * R * 0.28); }
       ctx.stroke();
+      ctx.restore();
     }
     ctx.globalAlpha = 1;
   }
@@ -331,6 +343,11 @@ window.Game = window.Game || {};
     if (!E) return;
     offs.forEach(function (off) { off(); });
     offs.length = 0;
+    offs.push(E.on('pushHit', function (e) {                  // sóng đẩy trúng zombie: chớp trắng + vòng xanh + chấm văng theo hướng đẩy
+      if (!e) return;
+      K.addFx(3, e.x, e.y, 0, 0, 0.12, 16, '#FFFFFF'); K.addFx(5, e.x, e.y, 0, 0, 0.3, 46, '#7EDC8E');
+      for (var j = 0; j < 6; j++) { var ja = e.a + (Math.random() - 0.5) * 1.2, js = 260 + Math.random() * 220; K.addFx(1, e.x, e.y, Math.cos(ja) * js, Math.sin(ja) * js, 0.35, 3 + Math.random() * 2, j & 1 ? '#7EDC8E' : P.ink); }
+    }));
     offs.push(E.on('skillExplosion', function (e) {
       if (!e) return;
       var el = KIND_EL[e.kind]; if (!el) return;

@@ -183,6 +183,7 @@ window.Game = window.Game || {};
   // ---------------- nổ (skillExplosion): bắn toé nhầy ----------------
   function onExplosion(e) {
     if (!e) return; var r = e.radius || 80;
+    if (e.kind === 'slimeSplash') { K.addFx(5, e.x, e.y, 0, 0, 0.25, r, SL_SOLID); K.burst(e.x, e.y, SL_SOLID, nHalf(6), 160, 8, SL_W); return; }
     if (e.kind === 'slimeMinion') { K.addFx(5, e.x, e.y, 0, 0, 0.45, r * 0.8, SL_SOLID); K.addFx(2, e.x, e.y, 0, 0, 0.5, r * 0.9, P.ink); K.burst(e.x, e.y, SL_SOLID, nHalf(14), 240, r * 0.3, SL_W); }
     else if (e.kind === 'slimePool') { K.addFx(5, e.x, e.y, 0, 0, 0.55, r, SL_SOLID); K.addFx(2, e.x, e.y, 0, 0, 0.6, r * 1.05, P.ink); K.addFx(3, e.x, e.y, 0, 0, 0.2, r * 0.3, SL_W); K.burst(e.x, e.y, SL_SOLID, nHalf(22), 300, r * 0.3, SL_W); }
     else if (e.kind === 'slimeKing') { K.addFx(2, e.x, e.y, 0, 0, 0.7, r, P.ink); K.addFx(2, e.x, e.y, 0, 0, 0.9, r * 1.25, SL_SOLID); K.addFx(5, e.x, e.y, 0, 0, 0.6, r * 0.9, SL_SOLID); K.burst(e.x, e.y, SL_SOLID, nHalf(26), 340, r * 0.4, SL_W); }

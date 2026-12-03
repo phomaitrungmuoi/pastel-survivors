@@ -112,6 +112,8 @@ window.Game = window.Game || {};
         if (z._prId === rg.id) continue;
         z._prId = rg.id;
         ctx.skillDamage(z, rg.dmg, rg.x, rg.y, rg.knock);
+        ctx.emit('pushHit', { x: z.x, y: z.y, a: Math.atan2(rg.vy, rg.vx) });
+        ctx.state.shake = Math.max(ctx.state.shake || 0, 3);
       }
     }
   }

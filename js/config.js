@@ -114,7 +114,7 @@ window.Game = window.Game || {};
                       damageMul: 1.1, basePierce: 1, slow: 0.15, slowTime: 1,
                       stackMax: 4, stackDmg: 0.05, stackTime: 5, stackCap: 15 },   // v21: mỗi lần trúng +1 cộng dồn (≤4): zombie nhận +5%/cộng dồn; hiệu ứng 5s, mỗi lần trúng cộng thêm 5s (trần 15s)   // v18: boss chỉ ngưng đọng stopTime×0.5 = 0.4s
       // ---- v21: Slime / Không gian (logic: Audio) ----
-      slimeGun:     { element: 'slime', name: 'Súng nhầy', tags: ['Làm chậm', 'Liên hoàn'], desc: 'Viên nhầy nảy 2 zombie, chậm 25%; nảy lần 2 có 25% ra vũng', bounces: 2, bounceRange: 180, bouncePuddle: 0.25,
+      slimeGun:     { element: 'slime', name: 'Súng nhầy', tags: ['Làm chậm', 'Liên hoàn'], desc: 'Viên nhầy nảy 2 zombie, văng nhầy quanh mục tiêu, chậm 25%; viên cuối có 35% ra vũng', bounces: 2, bounceRange: 180, bouncePuddle: 0.35,
                       slow: 0.25, slowTime: 1.5, damageMul: 1, fireRateMul: 0.595, pierceAs: 'chains', bulletKind: 'slime' },   // chu kỳ ≈ 0.7s; Xuyên → +1 lần nảy
       riftWand:     { element: 'space', name: 'Đũa phân chiều', tags: ['Tích luỹ', 'AOE'], desc: 'Cầu dừng mới gây 1 lần sát thương; 3+ cầu nối thành vùng', range: 380, speed: 650,
                       passMul: 0.8, anchorTime: 15, maxOrbs: 4, minZone: 3, zoneDps: 10, damageMul: 1, fireRateMul: 0.4167 },   // chu kỳ 1s
@@ -136,7 +136,7 @@ window.Game = window.Game || {};
                       rainCount: 6, rainRadius: 70, rainDelay: 0.5, rainMul: 0.8, range: 900, arrowSpeed: 1400,
                       chargeRadius: [108, 192], chargeDamage: [40, 170], feathers: 8, featherDamage: 15, featherPerLevel: 3, rainPerLevel: 3, chargeSlow: 0.4 },
       // ---- v22: hệ mới (§27.2). Dev: aurora/lava/nature (el-aurora/el-lava/el-nature.js). soul/cosmos do Audio cài (el-soul/el-cosmos.js) — thông số dưới đây là chuẩn ----
-      soulStaff:    { element: 'soul', name: 'Gậy gọi hồn', tags: ['Triệu hồi', 'Gồng'], desc: 'Giữ chuột: 3 ma bay quanh con trỏ, lướt qua gây sát thương', ghosts: 3, orbitRadius: 50, followSpeed: 540, hitRadius: 18, hitInterval: 0.4, damageMul: 0.9, fireRateMul: 1 },
+      soulStaff:    { element: 'soul', name: 'Gậy gọi hồn', tags: ['Triệu hồi', 'Gồng'], desc: 'Giữ chuột: 3 ma bay quanh con trỏ, lao vào cắn zombie gần con trỏ', ghosts: 3, orbitRadius: 50, followSpeed: 540, hitRadius: 28, hitInterval: 0.4, damageMul: 0.9, fireRateMul: 1 },
       auroraVeil:   { element: 'aurora', name: 'Màn cực quang', tags: ['Xuyên', 'Tích luỹ'], desc: 'Màn sáng bay chậm xuyên zombie, bay càng xa càng yếu; Xuyên → tăng sát thương', speed: 260, range: 520, width: 110, thick: 18, damageMul: 1.4, fireRateMul: 0.5, pierceAs: 'damage' },
       obsidian:     { element: 'lava', name: 'Hắc diện thạch', tags: ['Bùng nổ', 'Tích luỹ'], desc: 'Click 1→2→3 viên đá nổ nhỏ, không xuyên; Xuyên → +sát thương', damageMul: 1.3, fireRateMul: 0.2778, bulletKind: 'rock',
                       splashRadius: 40, splashMul: 0.6, speedMul: 0.9, range: 520, combo: 3, fanDeg: 75, pierceAs: 'damage' },   // cd 1.2s / click (3 × 0.2778 = chu kỳ 1.2s)
@@ -348,7 +348,7 @@ window.Game = window.Game || {};
                      rays: 18, interval: 0.8, fallTime: 0.35, radius: 110, damage: 36, feathersMin: 6, feathersMax: 8, featherDamage: 6 },
       // ---- v22: Linh hồn (Audio cài) ----
       soulHaunt:   { element: 'soul', type: 'Q', name: 'Ma ám', tags: ['Tích luỹ', 'Triệu hồi', 'Hồi phục'], castHeal: 10, desc: 'Linh hồn lớn gán ma lên zombie; thu ma về gây sát thương; hồi 10 máu', cooldown: 15,
-                     range: 538, speed: 520, radius: 46, damage: 35, ghostDamage: 30, ghostSpeed: 700, autoRecall: 5 },
+                     range: 538, speed: 520, radius: 46, width: 180, damage: 35, ghostDamage: 30, ghostSpeed: 700, autoRecall: 5 },
       soulWail:    { element: 'soul', type: 'E', name: 'Tiếng than', tags: ['Đẩy', 'Tích luỹ'], desc: 'Hơi thở linh hồn, giật lùi; mạnh hơn lên zombie bị ám', cooldown: 15,
                      range: 420, angleDeg: 75, duration: 1.2, dps: 60, hauntedMul: 1.6, recoil: 260 },
       soulField:   { element: 'soul', type: 'R', name: 'Vực linh hồn', tags: ['Di chuyển', 'AOE'], desc: 'Vòng siêu bự 5s; chạm viền thì dịch chuyển sang đối diện', cooldown: 70,

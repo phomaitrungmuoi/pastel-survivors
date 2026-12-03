@@ -289,6 +289,10 @@ window.Game = window.Game || {};
     offs.push(E.on('skillExplosion', function (e) {
       if (!e) return;
       var r = e.radius || 90;
+      if (e.kind !== 'slimeSplash') {                    // v25: mọi vụ nổ chiêu có chớp trắng + sóng xung kích mực lan nhanh (nhìn có lực hơn)
+        addFx(3, e.x, e.y, 0, 0, 0.14, Math.min(70, r * 0.35), '#FFFFFF');
+        addFx(2, e.x, e.y, 0, 0, 0.28, r * 1.3, P.ink);
+      }
       if (e.kind === 'nova') {                           // sóng vẽ theo state.novas; ở đây chỉ thêm mảnh vỡ
         addFx(3, e.x, e.y, 0, 0, 0.3, r * 0.3, P.fireCore);
         debris(e.x, e.y, 44, r / (e.duration || 0.8));

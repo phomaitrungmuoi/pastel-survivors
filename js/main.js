@@ -76,7 +76,7 @@ window.Game = window.Game || {};
   var canvas, ctx, STEP, speedEl;
   var acc = 0, last = 0;
   var audioReady = false;
-  var speedMul = 1;              // v21: tốc độ ván 1 | 2 (giữ qua các ván trong phiên)
+  var speedMul = 1;              // tốc độ ván 1 | 1.5 | 2 (giữ qua các ván trong phiên)
   var suspended = false;         // v21: có ván đang dừng dở (Về menu từ Tạm dừng) → nút Tiếp tục
   var trainingPick = { id: null, wave: 10 };
 
@@ -346,7 +346,7 @@ window.Game = window.Game || {};
   }
 
   function toggleSpeed() {
-    speedMul = speedMul === 1.5 ? 1 : 1.5;   // v22: nút x1.5, bỏ phím X
+    speedMul = speedMul === 1 ? 1.5 : speedMul === 1.5 ? 2 : 1;   // v25: x1 → x1.5 → x2 → x1
     Game.state.speedMul = speedMul;
     Game.Audio.play('speedUp');
     Game.UI.showBanner('Tốc độ x' + speedMul);
@@ -923,7 +923,12 @@ window.Game = window.Game || {};
       Game.Audio.play('cratePop');
     });
     Game.Events.on('lightningStrike', function () { Game.Audio.play('thunder'); });
-    Game.Events.on('skillExplosion', function (e) { Game.Audio.play(EXPLOSION_SOUND[e.kind] || 'explode'); });
+    Game.Events.on('skillExplosion', function (e) {
+      if (!e || e.kind === 'slimeSplash') return;              // văng nhầy của súng: mỗi phát trúng, không kêu/rung
+      Game.Audio.play(EXPLOSION_SOUND[e.kind] || 'explode');
+      var st = Game.state;                                      // v25: mọi chiêu nổ rung màn theo cỡ vụ nổ
+      if (st) st.shake = Math.max(st.shake || 0, Math.min(7, Math.max(2, (e.radius || 80) / 35)));
+    });
 
     window.addEventListener('resize', function () { Game.Render.resize(); });
     window.addEventListener('blur', pause);

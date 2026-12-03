@@ -9,7 +9,7 @@ window.Game = window.Game || {};
 //   (2) Q Slime con (slimeMinions, cd 13 ở config): bắn 5 khối nhầy hình quạt ~50°; nổ khi chạm zombie hoặc hết tầm. Mỗi khối
 //       nổ phóng 3 tia nước (chỉ trang trí) và tạo ĐÚNG 1 vũng r90 4s (chậm 50% + kéo về tâm); sát thương nổ nhỏ.
 //   (3) E Bể nhầy (slimePool, cd 15 ở config): ném 1 cục nhầy lớn; zombie chạm cục bị dính và được mang theo đến cuối hành trình;
-//       nổ phóng 4 tia rơi xuống hợp thành 1 vũng lớn r101 4s: kéo mạnh + chậm 60%, giữ chân 1s đầu.
+//       nổ phóng 4 tia rơi xuống hợp thành 1 vũng lớn r175 4s: kéo mạnh + chậm 60%, giữ chân 1s đầu.
 //   (4) R Vua slime (slimeKing, cd 60 ở config): hoá slime khổng lồ 6s, giảm 30% sát thương nhận (buff takenMul 0.7);
 //       nhảy mỗi 0.6s tới con trỏ; zombie quanh vua được kéo đi theo khi nhảy; mỗi lần đáp: sát thương + hất nhẹ + vũng r70 4s.
 //
@@ -32,14 +32,14 @@ window.Game = window.Game || {};
   // ---- Số liệu chuẩn (yêu cầu v22c) ----
   var SLIME = {
     POOL_CAP: 12, VULN_MUL: 1.15, VULN_T: 0.2, POOL_DPS: 25,   // (0) vũng gây sát thương theo thời gian (dps)
-    FIRE_RANGE: 600, SHOT_SPEED: 650, SHOT_LIFE: 3, HIT_R: 14, SHOT_MAX: 24,   // (1) bắn thẳng
+    FIRE_RANGE: 600, SHOT_SPEED: 650, SHOT_LIFE: 3, HIT_R: 22, SHOT_MAX: 36, SPLASH_R: 45, SPLASH_MUL: 0.4,   // (1) bắn thẳng
     GUN_SLOW: 0.3, GUN_SLOW_T: 1.5, GUN_BOUNCES: 2, GUN_BOUNCE_R: 180,
-    GUN_PUDDLE_R: 60, GUN_PUDDLE_T: 2.5, GUN_PUDDLE_P: 0.25,
+    GUN_PUDDLE_R: 70, GUN_PUDDLE_T: 2.5, GUN_PUDDLE_P: 0.35,
     MIN_COUNT: 5, FAN_RAD: 50 * Math.PI / 180, MINION_TRAVEL: 260, MINION_SPEED: 520, MINION_HIT_R: 24, MINION_MAX: 12,
     MINION_BLAST_R: 60, MINION_BLAST_DMG: 150, MINION_REACH: 400, MINION_RAYS: 3, MINION_PUDDLE_R: 90, MINION_PUDDLE_T: 4,
     MINION_SLOW: 0.5, MINION_PULL: 120,                        // (2)
     BALL_SPEED_T: 0.5, BALL_R: 50, BALL_RANGE: 650,
-    BALL_IMPACT: 50, BALL_RAYS: 4, BALL_PUDDLE_R: 116, BALL_PUDDLE_T: 4, BALL_SLOW: 0.6, BALL_PULL: 200, BALL_HOLD: 1,   // (3)
+    BALL_IMPACT: 50, BALL_RAYS: 4, BALL_PUDDLE_R: 175, BALL_PUDDLE_T: 4, BALL_SLOW: 0.6, BALL_PULL: 200, BALL_HOLD: 1,   // (3)
     KING_AIR: 0.35, KING_JUMP_RANGE: 260, KING_SLAM: 80, KING_KNOCK: 200, KING_PUDDLE_R: 70, KING_PUDDLE_T: 4, KING_TAKEN: 0.7, // (4)
     RAY_DIST: 150, RAY_FLIGHT: 0.35, PULL_EDGE: 0.7, PULL_EDGE_ORIG: 0.7
   };
@@ -115,23 +115,37 @@ window.Game = window.Game || {};
     return ctx.nearestZombie(m.x, m.y, range, { hits: m.hits });
   }
 
+  // v25: Đa nòng = thêm viên xoè quạt; mỗi lần trúng văng nhầy (SPLASH_R, SPLASH_MUL sát thương) quanh mục tiêu;
+  // viên cuối của chuỗi có GUN_PUDDLE_P ra vũng nhỏ.
   function fireSlime(p, wd, st) {
-    var s = ctx.state, a = ctx.aimAngleNow();
+    var s = ctx.state, a0 = ctx.aimAngleNow(), n = Math.max(1, st.multishot || 1), step = ctx.CFG.weapon.spreadDeg * Math.PI / 180, k, a;
     if (s.slimeShots.length >= SLIME.SHOT_MAX) return false;
-    s.slimeShots.push({
-      x: p.x, y: p.y, prevX: p.x, prevY: p.y, dx: Math.cos(a), dy: Math.sin(a), chain: false, target: null, hits: [],
-      bounces: num(wd.bounces, SLIME.GUN_BOUNCES) + st.pierce, bounceRange: num(wd.bounceRange, SLIME.GUN_BOUNCE_R),
-      dmg: st.damage * wd.damageMul, slow: num(wd.slow, SLIME.GUN_SLOW), slowTime: num(wd.slowTime, SLIME.GUN_SLOW_T),
-      life: SLIME.SHOT_LIFE
-    });
+    for (k = 0; k < n && s.slimeShots.length < SLIME.SHOT_MAX; k++) {
+      a = a0 + (k - (n - 1) / 2) * step;
+      s.slimeShots.push({
+        x: p.x, y: p.y, prevX: p.x, prevY: p.y, dx: Math.cos(a), dy: Math.sin(a), chain: false, target: null, hits: [],
+        bounces: num(wd.bounces, SLIME.GUN_BOUNCES) + st.pierce, bounceRange: num(wd.bounceRange, SLIME.GUN_BOUNCE_R),
+        dmg: st.damage * wd.damageMul, slow: num(wd.slow, SLIME.GUN_SLOW), slowTime: num(wd.slowTime, SLIME.GUN_SLOW_T),
+        life: SLIME.SHOT_LIFE
+      });
+    }
     return true;
   }
 
   function hitSlime(m, z) {
+    var k, o;
     ctx.skillDamage(z, m.dmg, m.x, m.y, 0);
     ctx.applySlow(z, m.slow, m.slowTime);
     m.hits.push(z.id);
-    if (m.hits.length === 2 && ctx.rnd() < SLIME.GUN_PUDDLE_P) {   // lần nảy thứ 2: 25% vũng nhỏ
+    ctx.zombiesInCircle(z.x, z.y, SLIME.SPLASH_R, buf);        // văng nhầy: zombie sát bên bị dính chậm + sát thương nhỏ
+    for (k = 0; k < buf.length; k++) {
+      o = buf[k];
+      if (o === z || o._dead) continue;
+      ctx.skillDamage(o, m.dmg * SLIME.SPLASH_MUL, z.x, z.y, 0);
+      ctx.applySlow(o, m.slow, m.slowTime * 0.5);
+    }
+    ctx.emit('skillExplosion', { kind: 'slimeSplash', x: z.x, y: z.y, radius: SLIME.SPLASH_R });
+    if (m.bounces <= 0 && ctx.rnd() < SLIME.GUN_PUDDLE_P) {   // viên cuối chuỗi: có thể ra vũng nhỏ
       addPool(z.x, z.y, SLIME.GUN_PUDDLE_R, SLIME.GUN_PUDDLE_T, m.slow, SLIME.POOL_DPS, 0, 0, 0, z.x, z.y, false, false);
     }
   }
