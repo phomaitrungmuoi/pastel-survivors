@@ -274,7 +274,7 @@ window.Game = window.Game || {};
     ctx.globalAlpha = 1;
   }
 
-  var BEAM = { eye: ['#C9B8EE', '#9C8CF0'], magician: ['#BFE3DC', '#7FC4B8'], lightning: ['#FFF3B0', '#F2D96B'] };
+  var BEAM = { eye: ['#C9B8EE', '#9C8CF0'], magician: ['#BFE3DC', '#7FC4B8'], lightning: ['#FFF3B0', '#F2D96B'], mirror: ['#F7F3FF', '#C7B8F0'] };
   function drawBeams(state, t) {
     var bs = state.beams, n = bs ? bs.length : 0, i, o, c, f, w, L;
     ctx.lineCap = 'round';

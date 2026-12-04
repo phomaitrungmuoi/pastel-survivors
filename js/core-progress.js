@@ -11,7 +11,7 @@ window.Game = window.Game || {};
   var pt = { x: 0, y: 0 };                          // scratch điểm spawn
 
   // ---------------------------------------------------------------- nâng cấp + thẻ kỹ năng (v21)
-  var SKILL_CARD_CHANCE = 0.25;                             // mỗi thẻ trong n thẻ có 25% là thẻ kỹ năng
+  var SKILL_CARD_CHANCE = 0;                                // v26: không còn thẻ kỹ năng trong trận (kỹ năng chỉ xếp ở màn Trang bị)
   var SLOT_KEYS = ['Q', 'E', 'R', 'F'];
 
   // Kỹ năng Q/E thuộc hệ đã mở (state.unlocked; null = mọi hệ), có module cài đặt, KHÁC mọi kỹ năng đang mang.

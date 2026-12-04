@@ -253,11 +253,11 @@ window.Game = window.Game || {};
                      castTime: 6, width: 70, length: 2600, dps: 140, tick: 0.1, turnRate: 3.5, afterInvuln: 1 },
       // ---- Phượng hoàng ----
       blueFlameField: { element: 'phoenix', type: 'Q', name: 'Lam hoả', tags: ['Hồi phục', 'Đốt'], desc: 'Vùng lửa xanh vuông 8s, hồi máu cho bạn', cooldown: 14,
-                     half: 280, duration: 8, dps: 18, heal: 2 },
+                     half: 280, duration: 8, dps: 18, heal: 1 },   // v26: hồi máu giảm một nửa
       flameLine:   { element: 'phoenix', type: 'E', name: 'Liệt hoả tuyến', tags: ['Liên hoàn', 'Đốt'], desc: '7 cầu lửa nổ lần lượt thành hàng', cooldown: 12,
                      count: 7, spacing: 75, interval: 0.09, radius: 90, damage: 45 },
       phoenixDive: { element: 'phoenix', type: 'R', name: 'Phượng giáng thế', tags: ['AOE', 'Đốt'], desc: 'Phượng hoàng lao xuống, để lại biển lửa xanh', cooldown: 60,
-                     range: 700, diveTime: 0.8, radius: 416, damage: 260, zoneRadius: 512, zoneTime: 8, zoneDps: 25, zoneHeal: 3 },
+                     range: 700, diveTime: 0.8, radius: 416, damage: 260, zoneRadius: 512, zoneTime: 8, zoneDps: 25, zoneHeal: 1.5 },
       // ---- Rồng ----
       dragonBreath: { element: 'dragon', type: 'Q', name: 'Hơi thở rồng', tags: ['Đốt', 'Cận chiến'], desc: 'Nón lửa siêu bự 1.2s', cooldown: 11,
                      range: 420, angleDeg: 75, duration: 1.2, dps: 70, burnDps: 15, burnTime: 2 },
@@ -414,23 +414,25 @@ window.Game = window.Game || {};
     },
     // v21: 8 boss (wave 5, 10, 15…; ngẫu nhiên 1/8; wave 5 luôn Tomato, các wave sau Tomato 5%). Rơi 2 linh thạch + 1 chìa gacha. js/bosses.js
     bosses: {
-      tomato:      { name: 'Tomato',       desc: 'Húc mạnh về phía người chơi',                       r: 70, hp: 3600, speed: 70, damage: 30, xp: 120, score: 1000, color: '#E9564F',
-                     chargeDist: 600, chargeSpeed: 900, windup: 0.9, cooldown: 3.0, chargeDmg: 16, knock: 900, repeatChance: 0.05 },
+      tomato:      { name: 'Tomato',       desc: 'Húc mạnh về phía người chơi, nhảy dậm tại chỗ',                       r: 70, hp: 3600, speed: 70, damage: 30, xp: 120, score: 1000, color: '#E9564F',
+                     chargeDist: 600, chargeSpeed: 900, windup: 0.9, cooldown: 3.0, chargeDmg: 16, knock: 900, repeatChance: 0.05,
+                     slamChance: 0.4, slamWarn: 0.9, slamR: 200, slamDmg: 22, slamKnock: 500 },
       magician:    { name: 'Magician',     desc: '3 máu — chỉ mất máu khi phá trụ máu',                r: 56, hp: 100000, speed: 0, damage: 0, xp: 150, score: 1200, color: '#8C7BE3', lives: 3,
-                     laserLife: 7, laserWarn: 0.5, laserW: 22, laserDmg: 15, ringR: 110, ringDmg: 20, ringWarn: 1, bombR: 80, bombDmg: 15, bombKnock: 600, bombEvery: 0.35, pillarMul: 25 },
+                     laserLife: 5, laserWarn: 0.7, laserW: 22, laserDmg: 12, ringR: 110, ringDmg: 16, ringWarn: 1, bombR: 80, bombDmg: 15, bombKnock: 600, bombEvery: 0.35, pillarMul: 25 },
       witch:       { name: 'Witch',        desc: 'Chai độc, hồi sinh zombie hồng, mưa sao băng',       r: 52, hp: 3000, speed: 55, damage: 20, xp: 130, score: 1100, color: '#B07AD8',
                      every: 4.5, bottles: 7, poolR: 140, poolTime: 6, poolDps: 7, poolHeal: 0.04, poolBoost: 0.3, meteorR: 90, meteorDmg: 25, meteorWarn: 0.8, meteorGap: 0.3 },
       lastWarrior: { name: 'Last Warrior', desc: 'Giáp 50% máu, cuồng nộ khi mất giáp',                 r: 64, hp: 3600, speed: 80, damage: 20, xp: 150, score: 1200, color: '#6C7FB8', armorFrac: 0.5, armorReduce: 0.25, rageDmg: 1.3, rageSpeed: 1.35,
-                     every: 2.8, waveR: 56, waveSpeed: 520, waveDmg: 18, waveCount: 3, waveSpreadDeg: 22, dashSpeed: 1100, dashDist: 520, dashDmg: 25, dashKnock: 1000, swordR: 110, swordDmg: 35, swordWarn: 1.2 },
+                     every: 2.8, waveR: 56, waveSpeed: 520, waveDmg: 18, waveCount: 3, waveSpreadDeg: 22, dashSpeed: 1100, dashDist: 520, dashDmg: 25, dashKnock: 1000, swordR: 110, swordDmg: 35, swordWarn: 1.2, swordCount: 7, swordGap: 0.35 },
       prismWeaver: { name: 'Prism Weaver', desc: 'Ma trận đạn, 6 súng laze, mưa đạn',                   r: 56, hp: 3200, speed: 50, damage: 20, xp: 140, score: 1150, color: '#7EC8E3', every: 3.2, keep: 380,
                      layers: 5, perLayer: 9, fanDeg: 90, matrixSpeed: 160, matrixLife: 10, matrixDmg: 8, layerGap: 0.2, guns: 6, gunMin: 2, gunMax: 5, gunSpeed: 1400, gunDmg: 30, gunLock: 0.25,
                      rainTime: 4, rainEvery: 0.12, rainR: 40, rainDmg: 12, rainWarn: 0.6 },
       twinXP:      { name: 'Twin XP',      desc: '2 con sâu, hạ 1 con trong 10s phải hạ con kia',        r: 56, hp: 2000, speed: 60, damage: 25, xp: 80, score: 700, color: '#D9A65F', reviveWindow: 10, reviveHp: 0.75,
                      every: 3, burrow: 1.2, popWarn: 0.7, popR: 90, popDmg: 25, popKnock: 800, rockSpeed: 420, rockDmg: 15, rockSlow: 0.2, rockSlowTime: 2 },
-      mirrorQueen: { name: 'Mirror Queen', desc: 'Bản thật lẫn 3 bản gương; mảnh gương, đổi chỗ, vòng mảnh', r: 52, hp: 3000, speed: 60, damage: 20, xp: 130, score: 1100, color: '#E9E3F7', mirrors: 3, mirrorRespawn: 6,
-                     every: 3.4, shardDmg: 8, shardSpeed: 300, shardLife: 4, fan: 3, ringShards: 24, ringGap: 2, ringSpeed: 230, ringDmg: 10, swapGlow: 0.5 },
+      mirrorQueen: { name: 'Mirror Queen', desc: 'Bản thật lẫn 3 bản gương; mảnh gương, đổi chỗ, vòng mảnh, tia phản chiếu', r: 52, hp: 3000, speed: 60, damage: 20, xp: 130, score: 1100, color: '#E9E3F7', mirrors: 3, mirrorRespawn: 6,
+                     every: 3.4, shardDmg: 8, shardSpeed: 300, shardLife: 4, fan: 3, ringShards: 24, ringGap: 2, ringSpeed: 230, ringDmg: 10, swapGlow: 0.5,
+                     beamLen: 1400, beamW: 24, beamWarn: 1, beamLife: 0.35, beamDmg: 18 },
       stormKite:   { name: 'Storm Kite',   desc: 'Diều bay quanh: gió kéo, lưới sét, lốc xoáy',          r: 58, hp: 3000, speed: 120, damage: 0, xp: 130, score: 1100, color: '#8FD3EC', orbit: 380, orbitSpeed: 0.55, every: 3.6,
-                     pullTime: 2.5, pull: 120, lanes: 5, laneWarn: 1, laneW: 40, laneDmg: 25, laneLife: 0.25, tornadoTime: 6, tornadoSpeed: 90, tornadoDps: 10, tornadoR: 70 }
+                     pullTime: 2.5, pull: 120, lanes: 5, laneWarn: 1, laneW: 40, laneDmg: 25, laneLife: 0.25, tornadoTime: 6, tornadoSpeed: 90, tornadoDps: 10, tornadoR: 70, tornadoes: 4 }
     },
     training: { levelUps: 5, waveMin: 5, waveMax: 50 },                  // phòng tập: newGame(…, { training: { id, wave } })
     waves: {
@@ -474,8 +476,8 @@ window.Game = window.Game || {};
       { id: 'pierce',    name: 'Đạn xuyên',  desc: 'Xuyên thêm 1 zombie',     max: 5,  add: 1    },
       { id: 'multishot', name: 'Đa nòng',    desc: '+1 viên mỗi phát',        max: 3,  add: 1    },
       { id: 'moveSpeed', name: 'Chạy nhanh', desc: '+10% tốc độ chạy',        max: 5,  mul: 1.1  },
-      { id: 'skillDuration', name: 'Trường tồn', desc: '+15% thời gian tồn tại kỹ năng', max: 4, mul: 1.15 },
-      { id: 'skillArea',     name: 'Lan rộng',   desc: '+12% phạm vi kỹ năng',          max: 4, mul: 1.12 },
+      { id: 'skillDuration', name: 'Trường tồn', desc: '+5% thời gian tồn tại kỹ năng', max: 4, mul: 1.05 },
+      { id: 'skillArea',     name: 'Lan rộng',   desc: '+5% phạm vi kỹ năng',           max: 4, mul: 1.05 },
       { id: 'regen',     name: 'Hồi phục',   desc: '+0.1 máu/giây (tối đa +0.4/giây)', max: 4, add: 0.1 },
       { id: 'cooldown',  name: 'Tập trung',  desc: '-7% hồi chiêu kỹ năng',   max: 4,  mul: 0.93 },
       { id: 'heal',      name: 'Băng gạc',  desc: 'Hồi 25 máu',               max: Infinity, add: 25 }

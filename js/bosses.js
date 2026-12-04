@@ -100,9 +100,16 @@ window.Game = window.Game || {};
   // ---------------------------------------------------------------- AI từng boss
   function tickTomato(z, p, dt) {
     var a = z.ai, D = CFG.bosses.tomato, ang = aim(z, p), d = Math.hypot(p.x - z.x, p.y - z.y);
-    if (a.state === 'idle') {                                // đuổi chậm (chase mặc định của Core), tới hạn thì báo trước rồi húc
+    if (a.state === 'idle') {                                // đuổi chậm (chase mặc định của Core), tới hạn thì báo trước rồi húc / nhảy dậm
       a.cd -= dt;
-      if (a.cd <= 0 && d < 900) { a.state = 'wind'; a.t = D.windup; a.ang = ang; z.ctl = true; telegraph('line', z.x, z.y, ang, D.chargeDist, z.r * 1.6, 0, 0, D.windup); }
+      if (a.cd <= 0 && d < 900) {
+        z.ctl = true;
+        if (ctx.rnd() < D.slamChance) { a.state = 'slam'; a.t = D.slamWarn; ctx.addBlast(z.x, z.y, D.slamR, D.slamWarn, D.slamDmg * z.scale, D.slamKnock, 'blast'); }   // v26: nhảy tại chỗ, đáp xuống gây sát thương vòng tròn
+        else { a.state = 'wind'; a.t = D.windup; a.ang = ang; telegraph('line', z.x, z.y, ang, D.chargeDist, z.r * 1.6, 0, 0, D.windup); }
+      }
+    } else if (a.state === 'slam') {                         // đứng yên nhún lên trong lúc vòng báo trước đầy
+      a.t -= dt; z.hop = Math.sin(Math.PI * Math.max(0, 1 - a.t / D.slamWarn)) * 60;
+      if (a.t <= 0) { z.hop = 0; a.state = 'idle'; a.cd = D.cooldown; z.ctl = false; ctx.emit('skillExplosion', { kind: 'tomatoSlam', x: z.x, y: z.y, radius: D.slamR }); }
     } else if (a.state === 'wind') {
       a.t -= dt;
       if (a.t <= 0) { a.state = 'dash'; a.left = D.chargeDist; a.hit = false; }
@@ -117,7 +124,7 @@ window.Game = window.Game || {};
     }
   }
 
-  function magicianN(z) { return 14 + Math.floor(ctx.state.wave / 5) + (CFG.bosses.magician.lives - z.ai.lives); }
+  function magicianN(z) { return 8 + Math.floor(ctx.state.wave / 10) + (CFG.bosses.magician.lives - z.ai.lives); }   // v26: dễ hơn (trước 14 + wave/5)
 
   function tickMagician(z, p, dt) {
     var a = z.ai, D = CFG.bosses.magician, s = ctx.state, n = magicianN(z), ang;
@@ -133,7 +140,7 @@ window.Game = window.Game || {};
     } else if (a.phase === 'rings') {                         // n+5 vòng tròn lớn, mỗi giây 1 vòng tại vị trí người chơi, nổ sau 1s
       ctx.addBlast(p.x, p.y, D.ringR, D.ringWarn, D.ringDmg * z.scale, 0, 'ring');
       a.n++; a.cdt = 1;
-      if (a.n >= n + 5) { a.phase = 'bombs'; a.n = 0; a.cdt = 1.2; }
+      if (a.n >= n) { a.phase = 'bombs'; a.n = 0; a.cdt = 1.2; }
     } else if (a.phase === 'bombs') {                         // n quả bom (cách 0.35s), nổ r 80 + đẩy lùi
       var jx = (ctx.rnd() * 2 - 1) * 60, jy = (ctx.rnd() * 2 - 1) * 60;
       ctx.addBlast(p.x + jx, p.y + jy, D.bombR, 0.9, D.bombDmg * z.scale, D.bombKnock, 'bomb');
@@ -195,10 +202,16 @@ window.Game = window.Game || {};
         a.skill = pick; a.state = 'wind'; z.ctl = true; a.ang = ang;
         if (pick === 0) { a.t = 0.6; telegraph('cone', z.x, z.y, ang, 520, 0, D.waveSpreadDeg * 2 * Math.PI / 180, 0, a.t); }
         else if (pick === 1) { a.t = 0.6; telegraph('line', z.x, z.y, ang, D.dashDist, z.r * 1.4, 0, 0, a.t); }
-        else { a.t = D.swordWarn; a.sx = p.x; a.sy = p.y; ctx.addBlast(p.x, p.y, D.swordR, D.swordWarn, D.swordDmg * z.scale * rm, 0, 'bigSword'); }
+        else { a.t = D.swordWarn; a.swords = D.swordCount; a.swordT = 0; }   // v26: rơi lần lượt swordCount thanh kiếm vào chỗ người chơi
       }
     } else if (a.state === 'wind') {
       a.t -= dt;
+      if (a.skill === 2 && a.swords > 0) {
+        a.swordT -= dt;
+        if (a.swordT <= 0) { a.swordT = D.swordGap; a.swords--; ctx.addBlast(p.x, p.y, D.swordR, D.swordWarn, D.swordDmg * z.scale * rm, 0, 'bigSword'); }
+        a.t = Math.max(a.t, 0.01);
+        if (a.swords <= 0) a.t = D.swordWarn;                 // đứng chờ thanh cuối rơi xong
+      }
       if (a.t <= 0) {
         if (a.skill === 0) {                                  // 3 sóng kiếm khổng lồ hình quạt
           for (var i = -1; i <= 1; i++) ctx.enemyShot(z.x, z.y, a.ang + i * D.waveSpreadDeg * Math.PI / 180, D.waveSpeed, D.waveR, D.waveDmg * z.scale * rm, 'swordWave', 1.7, { arcDeg: 44, pierce: true });
@@ -313,7 +326,7 @@ window.Game = window.Game || {};
     a.cd -= dt;
     if (a.cd > 0) return;
     a.cd = D.every;
-    var skill = Math.floor(ctx.rnd() * 3), ms = aliveMirrors(), all = [z].concat(ms);
+    var skill = Math.floor(ctx.rnd() * 4), ms = aliveMirrors(), all = [z].concat(ms);
     if (skill === 0) {                                        // cả bản thật lẫn gương bắn quạt 3 mảnh gương
       for (i = 0; i < all.length; i++) {
         var ang = aim(all[i], p);
@@ -327,6 +340,8 @@ window.Game = window.Game || {};
         a.glow = D.swapGlow;
         ctx.emit('mirrorSwap', {});
       }
+    } else if (skill === 3) {                                 // v26: Tia phản chiếu — thật + mọi gương ngắm laze vào người chơi, khoá hướng rồi bắn
+      for (i = 0; i < all.length; i++) ctx.addBeam(all[i].x, all[i].y, aim(all[i], p), D.beamLen, D.beamW, D.beamWarn, D.beamLife, D.beamDmg * z.scale, 'mirror', { track: true, lockAt: D.beamWarn - 0.3, owner: all[i] });
     } else {                                                  // vòng 24 mảnh lan ra có khe hở để luồn qua / dash
       var gap = Math.floor(ctx.rnd() * D.ringShards);
       for (i = 0; i < D.ringShards; i++) {
@@ -362,7 +377,9 @@ window.Game = window.Game || {};
         var cx = p.x + nx * off, cy = p.y + ny * off;
         ctx.addBeam(cx - Math.cos(la) * 900, cy - Math.sin(la) * 900, la, 1800, D.laneW, D.laneWarn, D.laneLife, D.laneDmg * z.scale, 'lightning');
       }
-    } else ctx.addHazard(z.x, z.y, D.tornadoR, D.tornadoTime, D.tornadoDps * z.scale, 'tornado', { chase: D.tornadoSpeed });
+    } else {                                                  // v26: thả tornadoes lốc cùng lúc, toả quanh diều
+      for (i = 0; i < D.tornadoes; i++) { var ta = a.a + i * TWO_PI / D.tornadoes; ctx.addHazard(z.x + Math.cos(ta) * 90, z.y + Math.sin(ta) * 90, D.tornadoR, D.tornadoTime, D.tornadoDps * z.scale, 'tornado', { chase: D.tornadoSpeed }); }
+    }
   }
 
   var TICK = { tomato: tickTomato, magician: tickMagician, witch: tickWitch, lastWarrior: tickWarrior, prismWeaver: tickPrism, twinXP: tickTwin, mirrorQueen: tickMirror, stormKite: tickKite };

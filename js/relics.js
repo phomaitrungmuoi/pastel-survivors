@@ -17,7 +17,7 @@ window.Game = window.Game || {};
     { id: 'vest',      name: 'Áo chống đạn',    price: 2000, desc: '−20% sát thương đạn tầm xa của zombie',   fx: { rangedDmgTaken: 0.8 } },
     { id: 'scope',     name: 'Kính ngắm',       price: 2500, desc: '+12% sát thương lên boss',                fx: { bossDmgMul: 1.12 } },
     { id: 'magnet',    name: 'Nam châm',        price: 1000, desc: '+25% phạm vi thu vật phẩm',               fx: { pickupMul: 1.25 } },
-    { id: 'tailor',    name: 'Đo ni đóng giày', price: 3000, desc: 'Đầu ván: 1 kỹ năng ô F + 3 lần đổi thẻ',  fx: { startF: 1, rerolls: 3 } },
+    { id: 'tailor',    name: 'Đo ni đóng giày', price: 3000, desc: 'Đầu ván: 3 lần đổi thẻ',  fx: { rerolls: 3 } },
     { id: 'vip',       name: 'Thuốc siêu cấp',  price: 5000, desc: 'Thêm ô R phụ, bấm 4 lần/ván, cách 80s',   fx: {}, act: { uses: 4, cd: 80, kind: 'ultAlt' } },
     { id: 'shield',    name: 'Khiên cấp tốc',   price: 3000, desc: 'Miễn thương 2s (không dùng được skill), hồi 60s', fx: {}, act: { uses: 99, cd: 60, kind: 'shield' } },
     { id: 'hellfire',  name: 'Lửa địa ngục',    price: 3500, desc: 'Chiêu gây sát thương theo thời gian +15% & +1s', fx: { dotMul: 1.15, dotAdd: 1 } },

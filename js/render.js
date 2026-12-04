@@ -712,6 +712,7 @@ window.Game = window.Game || {};
       if (z.liftTime > 0) {                                                   // hất tung: bay theo cung sin, bóng ở mặt đất
         y -= z.liftMax > 0 ? 34 * Math.sin(Math.PI * (1 - Math.min(1, z.liftTime / z.liftMax))) : 26 * Math.min(1, z.liftTime / 0.06);
       }
+      if (z.hop > 0) y -= z.hop;                                              // v26: boss nhảy tại chỗ (Tomato)
       if (z.hidden) { ctx.globalAlpha = 0.5; ctx.fillStyle = '#B79F86'; ctx.strokeStyle = P.ink; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.ellipse(x, y + r * 0.5, r * 0.9, r * 0.32, 0, 0, TAU); ctx.fill(); ctx.stroke(); ctx.globalAlpha = 1; continue; }     // chui xuống đất: chỉ còn đống đất
       var sq = (z.squash > 0 ? Math.min(1, z.squash) * amt : 0) + Math.sin(t * 9 + (z.id | 0) * 1.7) * 0.045;
       var rx = r * (1 + sq), ry = r * (1 - sq);

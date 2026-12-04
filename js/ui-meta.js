@@ -188,7 +188,7 @@ window.Game = window.Game || {};
     if (!I || !I.getKeymap) return box;
     box.appendChild(el('div', 'tree-branch', 'Phím'));
     var grid = el('div', 'key-grid'), map = I.getKeymap();
-    Object.keys(I.DEFAULT_KEYS).forEach(function (act) {
+    Object.keys(I.DEFAULT_KEYS).filter(function (act) { return act !== 'skillF'; }).forEach(function (act) {   // v26: bỏ ô kỹ năng 3
       var row = el('div', 'key-row');
       row.appendChild(el('span', 'meta-note', I.ACTION_LABELS[act] || act));
       var b = button(I.codeLabel(map[act]), 'btn-small key-btn', function () {

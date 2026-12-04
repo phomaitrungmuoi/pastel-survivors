@@ -132,7 +132,6 @@ window.Game = window.Game || {};
     s.player.shape = Game.Shapes ? Game.Shapes.read().equipped : 'square';   // v23: hình dạng thân
     s.isTraining = !!training;
     s.rerollsLeft = meta.rerolls;          // skill tree "Làm mới"
-    s.pendingStartSkill = !training && meta.startSkill;
     s.coinMul = meta.coinMul;
     s.speedMul = speedMul;
   }
@@ -177,7 +176,6 @@ window.Game = window.Game || {};
     flushInput();
     acc = 0;
     setStatus('playing');
-    if (Game.state.pendingStartSkill) { Game.state.pendingStartSkill = false; openStartSkill(); }
   }
 
   function startGame() {
@@ -660,10 +658,9 @@ window.Game = window.Game || {};
     return !sl || !sl.id;
   }
 
-  // Bỏ qua nâng cấp: trừ 1 lượt lên cấp, nhận 1 điểm skill (SPEC §27 mục 34).
+  // Bỏ qua nâng cấp: trừ 1 lượt lên cấp (v26: không còn điểm skill).
   function skipCards() {
     Game.state.pendingLevelUps = Math.max(0, Game.state.pendingLevelUps - 1);
-    Game.Core.addSkillPoint(1);
     Game.Audio.play('toggle');
     if (Game.state.pendingLevelUps > 0) openLevelUp(); else resumeAfterCards();
   }
@@ -719,14 +716,6 @@ window.Game = window.Game || {};
       if (Game.state.pendingLevelUps > 0) { openLevelUp(); return; }
       resumeAfterCards();
     }, false);
-  }
-
-  // Skill tree "Khởi đầu": chọn 1 thẻ kỹ năng lúc vào trận.
-  function openStartSkill() {
-    var options = Game.Core.rollUpgrades(3, { skillsOnly: true }) || [];
-    if (!options.length) return;
-    setStatus('levelup');
-    showCards(options, resumeAfterCards, true);
   }
 
   function gameOver() {

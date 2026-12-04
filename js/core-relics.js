@@ -30,20 +30,6 @@ window.Game = window.Game || {};
       s.relicRt.push(a ? { id: r.id, kind: a.kind, uses: a.uses + (ids[1 - i] === 'poker' && ids[i] !== 'poker' ? 1 : 0), usesMax: 0, cd: 0, cdMax: a.cd, alt: (opts.relicUlt || [])[i] || null } : null);
       if (s.relicRt[i]) s.relicRt[i].usesMax = s.relicRt[i].uses;
     }
-    if (fx.startF && !s.training) giveStartF(s);
-  }
-
-  // Đo ni đóng giày: ô F nhận ngẫu nhiên 1 kỹ năng Q/E của hệ đã có (state.unlocked; null = mọi hệ), có module cài đặt.
-  function giveStartF(s) {
-    var held = {}, out = [], k, id, d;
-    for (k in s.player.skills) if (s.player.skills[k].id) held[s.player.skills[k].id] = true;
-    for (id in ctx.CFG.skills) {
-      d = ctx.CFG.skills[id];
-      if ((d.type !== 'Q' && d.type !== 'E') || held[id] || !ctx.hasCaster(id)) continue;
-      if (s.unlocked && s.unlocked.indexOf(d.element) === -1) continue;
-      out.push(id);
-    }
-    if (out.length) ctx.equipSkill('F', out[Math.floor(ctx.rnd() * out.length)]);
   }
 
   // Nhân sát thương theo relic: +20% hệ · Aura bá khí (chiêu/đòn dạng vận) · Job application (đạn đạo & ném). id = id kỹ năng / vũ khí.
