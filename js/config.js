@@ -398,7 +398,7 @@ window.Game = window.Game || {};
       toxic:      { r: 15, color: '#C9DC74', speed: 64,  hp: 50,  damage: 8,  xp: 2, score: 25, poolR: 70, poolTime: 4, poolDps: 6 },                         // Quái độc: chết để lại vùng ô nhiễm
       greenGiant: { r: 30, color: '#7CCB8A', speed: 30,  hp: 180, damage: 16, xp: 6, score: 60, kids: 3 },                                                      // Khổng lồ xanh: chết sinh 3 zombie hồng (normal)
       pillar:     { r: 36, color: '#E8A0B8', speed: 0,   hp: 750, damage: 0,  xp: 0, score: 0 },                                                              // trụ máu của Magician
-      mirror:     { r: 52, color: '#E9E3F7', speed: 60,  hp: 1,   damage: 0,  xp: 0, score: 0 }                                                               // bản gương của Mirror Queen
+      mirror:     { r: 52, color: '#E9E3F7', speed: 60,  hp: 400, damage: 0,  xp: 0, score: 0 }                                                               // bản gương của Mirror Queen
     },
     // v21: 5 miniboss (wave 3, rồi mỗi 5 wave, ngẫu nhiên 1/5, không thông báo). hp ≈ 10× tank. Mỗi cái có kiểu tấn công riêng (js/enemies.js).
     minibosses: {
@@ -471,8 +471,8 @@ window.Game = window.Game || {};
           hitFlash: 0.1, squashAmount: 0.25, squashDecay: 6, shakeOnHurt: 6, shakeDecay: 30 },
     score: { perSecond: 1 },
     upgrades: [
-      { id: 'fireRate',  name: 'Bắn nhanh',  desc: '+10% tốc độ bắn',         max: 8,  mul: 1.10 },
-      { id: 'damage',    name: 'Sát thương', desc: '+20% sát thương',         max: 10, mul: 1.2  },
+      { id: 'fireRate',  name: 'Bắn nhanh',  desc: '+8% tốc độ bắn',          max: 8,  mul: 1.08 },
+      { id: 'damage',    name: 'Sát thương', desc: '+7% sát thương',          max: 10, mul: 1.07 },
       { id: 'pierce',    name: 'Đạn xuyên',  desc: 'Xuyên thêm 1 zombie',     max: 5,  add: 1    },
       { id: 'multishot', name: 'Đa nòng',    desc: '+1 viên mỗi phát',        max: 3,  add: 1    },
       { id: 'moveSpeed', name: 'Chạy nhanh', desc: '+10% tốc độ chạy',        max: 5,  mul: 1.1  },

@@ -164,6 +164,7 @@ window.Game = window.Game || {};
     var iconEl = document.createElement('span'); iconEl.className = 'skill-icon';
     var modeEl = document.createElement('span'); modeEl.className = 'skill-mode hidden';
     root.appendChild(sweep); root.appendChild(iconEl); root.appendChild(modeEl); root.appendChild(keyEl); root.appendChild(cdEl); root.appendChild(nameEl);
+    if (!isWeapon) addRing(root, key);
     root.addEventListener('animationend', function (e) {
       if (e.animationName === 'skill-shake') root.classList.remove('shake');
     });
@@ -204,7 +205,7 @@ window.Game = window.Game || {};
     if (!box) return;
     box.textContent = '';
     box.appendChild(makeSlot('W', 'Chuột trái', true));
-    ['Q', 'E', 'R'].forEach(function (k) { box.appendChild(makeSlot(k, k, false)); });   // v26: bỏ ô 3 (F) và nâng cấp kỹ năng trong trận
+    ['Q', 'E', 'R'].forEach(function (k) { box.appendChild(makeSlot(k, k, false)); });   // v26: bỏ ô 3 (F)
     var pts = mk('span', 'skill-pts hidden'); pts.id = 'skill-pts'; box.appendChild(pts);
     var rh = mk('div', 'hud-relics'); [0, 1].forEach(function (i) {                          // v23: 2 ô relic trong trận
       var r = mk('div', 'relic-hud passive hidden'), ic = mk('span', 'relic-hud-ic'), kk = mk('span', 'relic-hud-key'), us = mk('span', 'relic-hud-uses'), sw = mk('span', 'skill-sweep'), cd = mk('span', 'relic-hud-cd');
@@ -278,6 +279,7 @@ window.Game = window.Game || {};
       if (k === 'fire') keyEl.classList.add('hidden');
       root.textContent = '';
       root.appendChild(sweep); root.appendChild(iconEl); root.appendChild(cdEl); root.appendChild(keyEl);
+      if (k !== 'fire') addRing(root, k);
       tslots[k] = { root: root, keyEl: keyEl, nameEl: document.createElement('span'), cdEl: cdEl, sweep: sweep, iconEl: iconEl, name: null, pct: -1, txt: null,
                     ready: null, act: null, firing: null, element: null, charging: false, chPct: -1 };
     });

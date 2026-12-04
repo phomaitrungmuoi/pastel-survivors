@@ -659,9 +659,10 @@ window.Game = window.Game || {};
     return !sl || !sl.id;
   }
 
-  // Bỏ qua nâng cấp: trừ 1 lượt lên cấp (v26: không còn điểm skill).
+  // Bỏ qua nâng cấp: trừ 1 lượt lên cấp, nhận 1 điểm skill (SPEC §27 mục 34).
   function skipCards() {
     Game.state.pendingLevelUps = Math.max(0, Game.state.pendingLevelUps - 1);
+    Game.Core.addSkillPoint(1);
     Game.Audio.play('toggle');
     if (Game.state.pendingLevelUps > 0) openLevelUp(); else resumeAfterCards();
   }

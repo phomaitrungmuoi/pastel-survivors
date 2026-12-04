@@ -759,7 +759,7 @@ window.Game = window.Game || {};
   }
 
   // Tung thật sự: hồi chiêu tính từ lúc tung (gồng: từ lúc nhả). charge = số giây đã gồng.
-  // v22: cấp skill (+5%/cấp sát thương và AOE hoặc thời gian) + relic hệ/loại chiêu nhân TẠM vào stats trong lúc module đọc (chia ngược sau — buff đặt trong lúc tung vẫn giữ).
+  // v26: cấp skill (+4%/cấp sát thương, +3%/cấp AOE hoặc thời gian) + relic hệ/loại chiêu nhân TẠM vào stats trong lúc module đọc (chia ngược sau — buff đặt trong lúc tung vẫn giữ).
   function isDurationSkill(def) { return !!(def.duration || def.lingerTime || def.zoneTime); }
   function fireSkill(key, slot, def, charge) {
     var p = state.player, st = p.stats;
@@ -768,7 +768,7 @@ window.Game = window.Game || {};
     if (def.duration) slot.active = def.duration * st.durationMul;   // UI: viền sáng khi kỹ năng có thời gian hiệu lực đang chạy
     noteSkillUse(slot.id, def);
     emit('skillCast', { key: key, id: slot.id, x: p.x, y: p.y });
-    var lv = p.skillLv[key] | 0, f = 1 + 0.05 * lv, rm = (CTX.relicSkillMul ? CTX.relicSkillMul(slot.id, def) : 1) * (CFG.balance[slot.id] || 1), dm = f * rm, dur = isDurationSkill(def);
+    var lv = p.skillLv[key] | 0, f = 1 + 0.03 * lv, rm = (CTX.relicSkillMul ? CTX.relicSkillMul(slot.id, def) : 1) * (CFG.balance[slot.id] || 1), dm = (1 + 0.04 * lv) * rm, dur = isDurationSkill(def);
     st.damage *= dm; if (lv) { if (dur) st.durationMul *= f; else st.areaMul *= f; }
     kDm = dm; kF = lv ? f : 1; kDur = dur;
     try { CASTERS[slot.id](slot, def, key, charge); }
