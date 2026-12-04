@@ -434,7 +434,7 @@ window.Game = window.Game || {};
 
   var SLOT_NAME = { weapon: 'Vũ khí', Q: 'Kỹ năng 1', E: 'Kỹ năng 2', R: 'Chiêu cuối' };
   var SLOT_ACT = { Q: 'skillQ', E: 'skillE', R: 'skillR' };
-  function slotKey(slot) { return slot === 'weapon' ? 'Chuột' : (Game.Input && Game.Input.keyLabel ? Game.Input.keyLabel(SLOT_ACT[slot]) : ({ Q: '1', E: '2', R: '4' })[slot]); }
+  function slotKey(slot) { return slot === 'weapon' ? 'Chuột' : (Game.Input && Game.Input.keyLabel ? Game.Input.keyLabel(SLOT_ACT[slot]) : ({ Q: '1', E: '2', R: '3' })[slot]); }
   function renderSlots() {                        // 4 ô cùng cỡ: icon + tên + huy hiệu phím; màu đầy đủ theo hệ
     var nodes = el.loadout.querySelectorAll('.loadout-slot');
     for (var i = 0; i < nodes.length; i++) {

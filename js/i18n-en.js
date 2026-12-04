@@ -428,7 +428,7 @@ window.Game.I18N_EN = {
   "Kỹ năng 1": "Skill 1",
   "Kỹ năng 2": "Skill 2",
   "Kỹ năng 3": "Skill 3",
-  "Chiêu cuối (4)": "Ultimate (4)",
+  "Chiêu cuối (3)": "Ultimate (3)",
   "Lướt": "Dash",
   "Bật/tắt tự bắn": "Toggle auto-fire",
   "Tốc độ game": "Game speed",

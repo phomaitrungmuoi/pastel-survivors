@@ -11,15 +11,15 @@ window.Game = window.Game || {};
   };
 
   // v23: phím gán lại được (Cài đặt). Dùng e.code để không phụ thuộc bố cục bàn phím. Mũi tên luôn di chuyển.
-  // Ô kỹ năng trong Core vẫn tên Q/E/F/R; phím mặc định 1/2/3/4. Q/E = relic 1/2, Shift trái = lướt, Space = tự bắn, F = tốc độ.
+  // Ô kỹ năng trong Core vẫn tên Q/E/F/R; phím mặc định 1/2/3 (Q/E/R; ô F không còn phím). Q/E = relic 1/2, Shift trái = lướt, Space = tự bắn, F = tốc độ.
   const DEFAULT_KEYS = {
     up: 'KeyW', down: 'KeyS', left: 'KeyA', right: 'KeyD',
-    skillQ: 'Digit1', skillE: 'Digit2', skillF: 'Digit3', skillR: 'Digit4',
+    skillQ: 'Digit1', skillE: 'Digit2', skillR: 'Digit3',   // v26: bỏ ô 3 cũ (F) → chiêu cuối về phím 3
     relic1: 'KeyQ', relic2: 'KeyE', dash: 'ShiftLeft', auto: 'Space', speed: 'KeyF'
   };
   const ACTION_LABELS = {
     up: 'Lên', down: 'Xuống', left: 'Trái', right: 'Phải',
-    skillQ: 'Kỹ năng 1', skillE: 'Kỹ năng 2', skillF: 'Kỹ năng 3', skillR: 'Chiêu cuối (4)',
+    skillQ: 'Kỹ năng 1', skillE: 'Kỹ năng 2', skillR: 'Chiêu cuối (3)',
     relic1: 'Relic 1', relic2: 'Relic 2', dash: 'Lướt', auto: 'Bật/tắt tự bắn', speed: 'Tốc độ game'
   };
   const KEYS_STORE = 'pastelSurvivors.keys';
@@ -37,6 +37,7 @@ window.Game = window.Game || {};
     try {
       const raw = JSON.parse(window.localStorage.getItem(KEYS_STORE) || 'null');
       if (raw && typeof raw === 'object') {
+        if (raw.skillR === 'Digit4' && raw.skillF === 'Digit3') raw.skillR = 'Digit3';   // bản lưu cũ (1-2-3-4): chiêu cuối về phím 3
         Object.keys(DEFAULT_KEYS).forEach(function (act) { if (typeof raw[act] === 'string' && raw[act]) keymap[act] = raw[act]; });
       }
     } catch (err) { /* bộ nhớ chặn: dùng mặc định */ }
