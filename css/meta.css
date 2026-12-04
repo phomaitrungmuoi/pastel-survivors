@@ -173,3 +173,36 @@ html body #stage { position: fixed; top: 0; left: 0; }
 #touch #tbtn-auto.boss { background: var(--coral, #F4A7A0); }
 /* v24b: ô huỷ nhắm ngay trên cụm kỹ năng (với tới bằng ngón cái) */
 #touch #touch-cancel { left: auto; top: auto; right: calc(30 * var(--ub) + var(--sr)); bottom: calc(46 * var(--ub) + var(--sb)); width: calc(11 * var(--ub)); height: calc(11 * var(--ub)); }
+
+/* ===== v26 điện thoại DỌC (body.portrait, render.js đặt --gh = chiều cao màn game) =====
+   Trên: màn game (chạm = bắn về chỗ chạm). Dưới: máu/XP · relic 1/2 bên trái · joystick giữa · tốc độ/AUTO bên phải · 3 kỹ năng hàng đáy.
+   --p = 1% chiều cao bảng điều khiển; kích thước nút theo vw. */
+body.portrait #rotate { display: none !important; }
+body.portrait #stage { width: 100vw; height: 100dvh; background: var(--panel); }
+body.portrait #game { box-shadow: 0 3px 0 var(--ink); }
+body.portrait #touch { --p: calc((100dvh - var(--gh)) / 100); --pt: var(--gh); }
+body.portrait #touch #tbtn-fire, body.portrait #touch #tbtn-mode { display: none !important; }
+body.portrait #touch #stick { width: 46vw; height: 46vw; left: 27vw; top: calc(var(--pt) + 20 * var(--p)); bottom: auto; }
+body.portrait #touch #tbtn-relic1, body.portrait #touch #tbtn-relic2, body.portrait #touch #tbtn-speed, body.portrait #touch #tbtn-auto {
+  width: 15vw; height: 15vw; font-size: max(9px, 3.2vw); bottom: auto; }
+body.portrait #touch #tbtn-relic1 { left: 5vw; right: auto; top: calc(var(--pt) + 22 * var(--p)); }
+body.portrait #touch #tbtn-relic2 { left: 5vw; right: auto; top: calc(var(--pt) + 50 * var(--p)); }
+body.portrait #touch #tbtn-speed { right: 5vw; left: auto; top: calc(var(--pt) + 22 * var(--p)); }
+body.portrait #touch #tbtn-auto { right: 5vw; left: auto; top: calc(var(--pt) + 50 * var(--p)); }
+body.portrait #touch #tbtn-Q, body.portrait #touch #tbtn-E, body.portrait #touch #tbtn-R { width: 18vw; height: 18vw; top: auto; right: auto; bottom: calc(4 * var(--p) + var(--sb)); }
+body.portrait #touch #tbtn-Q { left: 14vw; }
+body.portrait #touch #tbtn-E { left: 38vw; }
+body.portrait #touch #tbtn-R { left: 62vw; }
+body.portrait #touch #tbtn-dash { width: 13vw; height: 13vw; left: auto; right: 3vw; top: auto; bottom: calc(6 * var(--p) + var(--sb)); }
+body.portrait #touch #tbtn-pause { width: 10vw; height: 10vw; left: 2vw; top: 2vw; }
+body.portrait #touch #touch-cancel { width: 12vw; height: 12vw; left: auto; right: 3vw; top: calc(var(--pt) + 3 * var(--p)); }
+body.portrait .hud-bottom { top: calc(var(--gh) + 4 * (100dvh - var(--gh)) / 100); left: 50%; right: auto; bottom: auto; transform: translateX(-50%);
+  background: none; border: 0; padding: 0; }
+body.portrait .hud-bars { width: 62vw; }
+body.portrait .hud-top { max-width: 100vw; }
+body.portrait .bar-hp { height: 5.5vw; } body.portrait .bar-xp { height: 3.6vw; }
+body.portrait .bar span { font-size: max(9px, 2.8vw); }
+/* menu dọc: thẻ nhân vật trên, tên game + nút bên dưới */
+body.portrait #menu .menu-left { left: 50%; top: 9%; transform: translateX(-50%); }
+body.portrait #menu .menu-right { left: 50%; right: auto; top: auto; bottom: 9%; transform: translateX(-50%); width: 84vw; }
+body.portrait #menu .menu-right h1 { font-size: 8.6vw; }

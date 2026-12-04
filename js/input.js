@@ -341,6 +341,18 @@ window.Game = window.Game || {};
     fireAim = Math.hypot(dx, dy) > cfg.dragPx ? aimFrom(dx, dy, 0) : null;
   }
 
+  // v26 dọc: nhân vật luôn ở giữa màn game → hướng bắn = từ tâm màn game tới ngón tay
+  function startScreenFire(e, gh) {
+    e.preventDefault();
+    const rec = { role: 'fire', cx: window.innerWidth / 2, cy: gh / 2 };
+    pointers.set(e.pointerId, rec);
+    fireHeld = true;
+    state.mouseDown = true;
+    clearPendingAim();
+    const dx = e.clientX - rec.cx, dy = e.clientY - rec.cy;
+    fireAim = Math.hypot(dx, dy) > 4 ? aimFrom(dx, dy, 0) : null;
+  }
+
   function endFire() {
     fireHeld = false;
     fireAim = null;
@@ -434,7 +446,13 @@ window.Game = window.Game || {};
       handleButtonDown(e, btn);
       return;
     }
-    if (isPlaying() && e.clientX < window.innerWidth / 2) startStick(e);
+    if (!isPlaying()) return;
+    if (document.body.classList.contains('portrait')) {          // v26 dọc: chạm màn game = bắn về chỗ chạm; chạm bảng dưới = joystick
+      const gh = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--gh')) || window.innerHeight / 2;
+      if (e.clientY < gh) return startScreenFire(e, gh);
+      return startStick(e);
+    }
+    if (e.clientX < window.innerWidth / 2) startStick(e);
   }
 
   function onPointerMove(e) {

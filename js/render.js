@@ -1259,13 +1259,21 @@ window.Game = window.Game || {};
   }
 
   var baseW = 0, baseH = 0;
+  var PORTRAIT_GAME = 0.5, PORTRAIT_VIEW_W = 720;
   function resize() {
     if (!canvas) return;
     if (!baseW) { baseW = VIEW.w; baseH = VIEW.h; }               // tầm nhìn cơ sở (1280×720) — mở rộng theo chiều dài của cửa sổ, không letterbox
     dpr = window.devicePixelRatio || 1;
     if (Game.isTouch) dpr = Math.min(dpr, 1.5);                 // điện thoại: giới hạn độ phân giải canvas cho mượt
-    var iw = Math.max(1, window.innerWidth), ih = Math.max(1, window.innerHeight), aspect = iw / ih;
-    if (aspect >= baseW / baseH) { VIEW.h = baseH; VIEW.w = baseH * aspect; } else { VIEW.w = baseW; VIEW.h = baseW / aspect; }
+    var iw = Math.max(1, window.innerWidth), ih = Math.max(1, window.innerHeight);
+    // v26: điện thoại dọc — canvas chỉ chiếm nửa trên (PORTRAIT_GAME), nửa dưới là bảng điều khiển; tầm nhìn ngang PORTRAIT_VIEW_W đơn vị thế giới
+    var portrait = !!Game.isTouch && ih > iw;
+    document.body.classList.toggle('portrait', portrait);
+    if (portrait) ih = Math.round(ih * PORTRAIT_GAME);
+    document.documentElement.style.setProperty('--gh', ih + 'px');
+    var aspect = iw / ih;
+    if (portrait) { VIEW.w = PORTRAIT_VIEW_W; VIEW.h = PORTRAIT_VIEW_W / aspect; }
+    else if (aspect >= baseW / baseH) { VIEW.h = baseH; VIEW.w = baseH * aspect; } else { VIEW.w = baseW; VIEW.h = baseW / aspect; }
     scale = ih / VIEW.h;
     canvas.style.width = iw + 'px';
     canvas.style.height = ih + 'px';

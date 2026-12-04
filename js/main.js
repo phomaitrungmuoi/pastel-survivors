@@ -813,8 +813,7 @@ window.Game = window.Game || {};
     if (!req) return;
     try {
       var pr = req.call(el);
-      var lock = function () { try { var o = screen.orientation; if (o && o.lock) o.lock('landscape').catch(function () {}); } catch (e) { /* không hỗ trợ */ } };
-      if (pr && pr.then) pr.then(lock, function () {}); else lock();
+      void pr;   // v26: có bản dọc → không khoá xoay ngang nữa
     } catch (e) { /* trình duyệt chặn */ }
   }
 
