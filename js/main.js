@@ -134,6 +134,7 @@ window.Game = window.Game || {};
     s.rerollsLeft = meta.rerolls;          // skill tree "Làm mới"
     s.coinMul = meta.coinMul;
     s.speedMul = speedMul;
+    if (!training && meta.startSkill) s.pendingLevelUps += 2;   // skill tree "Khởi đầu" (v26): vào trận chọn ngay 2 thẻ nâng cấp
   }
 
   // Cộng phần thưởng của ván vào ví (đúng 1 lần mỗi ván: gameover hoặc bỏ ván). Phòng tập không cộng.

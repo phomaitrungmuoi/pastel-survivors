@@ -450,7 +450,7 @@ window.Game.I18N_EN = {
   "Hòm thính": "Supply drop",
   "Sức mạnh": "Power",
   "Khởi đầu": "Head start",
-  "Vào trận được chọn 1 kỹ năng": "Pick 1 skill at the start of a run",
+  "Vào trận được chọn ngay 2 thẻ nâng cấp": "Pick 2 upgrade cards at the start of a run",
   "Thính +1": "Supply +1",
   "Mỗi đợt hòm thính rơi thêm 1 hòm": "Each supply drop brings 1 extra crate",
   "Diệt boss": "Boss slayer",

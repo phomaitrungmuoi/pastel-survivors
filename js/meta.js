@@ -11,7 +11,7 @@ window.Game = window.Game || {};
     { id: 'power', name: 'Sức mạnh', color: '#F4A6A6', nodes: [
       { id: 'p1', kind: 'basic', stat: 'dmg', max: 10 },
       { id: 'p2', kind: 'basic', stat: 'dmg', max: 5 },
-      { id: 'pStart', kind: 'special', cost: 5, name: 'Khởi đầu', desc: 'Vào trận được chọn 1 kỹ năng', effect: 'startSkill' },
+      { id: 'pStart', kind: 'special', cost: 5, name: 'Khởi đầu', desc: 'Vào trận được chọn ngay 2 thẻ nâng cấp', effect: 'startSkill' },
       { id: 'p3', kind: 'basic', stat: 'exp', max: 5 },
       { id: 'pCrate', kind: 'special', cost: 5, name: 'Thính +1', desc: 'Mỗi đợt hòm thính rơi thêm 1 hòm', effect: 'crate' },
       { id: 'p4', kind: 'basic', stat: 'dmg', max: 5 },
