@@ -89,8 +89,7 @@
 #touch #tbtn-fire { width: calc(16 * var(--ub)); height: calc(16 * var(--ub)); right: calc(4 * var(--ub) + var(--sr)); bottom: calc(9 * var(--ub) + var(--sb)); }
 #touch #tbtn-Q, #touch #tbtn-E, #touch #tbtn-F, #touch #tbtn-R { width: calc(11 * var(--ub)); height: calc(11 * var(--ub)); top: auto; left: auto; }
 #touch #tbtn-Q { right: calc(21.8 * var(--ub) + var(--sr)); bottom: calc(6.8 * var(--ub) + var(--sb)); }
-#touch #tbtn-E { right: calc(21 * var(--ub) + var(--sr)); bottom: calc(18.3 * var(--ub) + var(--sb)); }
-#touch #tbtn-F { right: calc(12.75 * var(--ub) + var(--sr)); bottom: calc(26.2 * var(--ub) + var(--sb)); }
+#touch #tbtn-E { right: calc(18 * var(--ub) + var(--sr)); bottom: calc(22.6 * var(--ub) + var(--sb)); }   /* v26: 3 ô dàn đều trên cung: 1 (197°) → 2 (136°) → 3 (72°) */
 #touch #tbtn-R { right: calc(1.6 * var(--ub) + var(--sr)); bottom: calc(26.7 * var(--ub) + var(--sb)); }
 #touch #tbtn-dash { width: calc(9 * var(--ub)); height: calc(9 * var(--ub)); right: calc(14.85 * var(--ub) + var(--sr)); bottom: calc(1.2 * var(--ub) + var(--sb)); top: auto; left: auto; }
 #touch #tbtn-auto, #touch #tbtn-speed, #touch #tbtn-relic1, #touch #tbtn-relic2 { width: calc(10 * var(--ub)); height: calc(10 * var(--ub)); top: auto; left: auto; font-size: max(8px, calc(2.5 * var(--ub))); }
